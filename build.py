@@ -696,29 +696,23 @@ def build_slides(
 
         decks.append({
             "title": slide_title,
+            "date": str(meta.get("date") or "—"),
             "url": rel_md.with_suffix(".html").as_posix(),
-            "theme": theme,
-            "transition": str(meta.get("transition", "slide")),
         })
 
     if decks:
         rows = "".join(
             f'<tr><td><a href="{html.escape(d["url"])}"><strong>{html.escape(d["title"])}</strong></a></td>'
-            f'<td><code>{html.escape(d["theme"])}</code></td>'
-            f'<td><code>{html.escape(d["transition"])}</code></td>'
-            f'<td><a href="{html.escape(d["url"])}">Launch Deck &rarr;</a></td></tr>'
+            f'<td>{html.escape(d["date"])}</td></tr>'
             for d in decks
         )
         index_content = (
             "<p>Select any lecture deck below to launch the interactive <strong>reveal.js</strong> presentation. "
-            "Inside any deck, press <code>S</code> for Speaker View, <code>O</code> for Slide Overview, or <code>F</code> for Fullscreen.</p>"
+            "Inside any deck, <code>O</code> for Slide Overview, or <code>F</code> for Fullscreen.</p>"
             '<div class="table-wrap"><table><thead><tr>'
-            "<th>Presentation</th><th>Theme</th><th>Transition</th><th>Open</th>"
+            "<th>Presentation</th><th>Date</th>"
             f"</tr></thead><tbody>{rows}</tbody></table></div>"
         )
-    else:
-        index_content = "<p>No slide decks found in <code>slides/</code> yet.</p>"
-
     subtitle = str(slides_cfg.get("index_subtitle", ""))
     subtitle_html = f'<p class="page-subtitle">{html.escape(subtitle)}</p>' if subtitle else ""
 
