@@ -2,40 +2,58 @@
 title: Course Overview
 nav_title: Home
 nav_order: 1
-section: HIST1900a The History of the Internet
-subtitle: An archaeological approach, starting in the present and working our way backwards.
-description: Home page for HIST1900a History of the Internet.
+section: HISTXXX A Static Course Website
+subtitle: Everyone loves a site generator
+description: Home page for your course
 ---
 
-![](https://imgs.xkcd.com/comics/isolation.png)
+I got tired of always fighting with other people's jekyll or hugo or whatever course site generators. So I figured, what the hell. Behold! A single python script that drops your markdown through a template and spits out a course website.
 
-The ‘history of the internet’ is more than the history of a particular package of technologies. It’s a story about power, people, culture, and materials. The ‘internet’ isn’t a thing, it’s a place and since time and space are unified, it’s an age. What is an appropriate frame to study the internet, and once we’ve decided on that, what might we see? I’m not sure where this will take us – but wherever we go, the journey will change how you think about the world. My background is in archaeology: this will be a self-consciously archaeological investigation. We'll start in the present and work our way backwards.
+And yeah, I know:
 
-How far will we go? All the way to the bottom.
+![https://imgs.xkcd.com/comics/isolation.png](https://imgs.xkcd.com/comics/standards.png)
 
-This is lecture-based 0.5 credit course @ Carleton University in the Fall 2025 semester, with Professor Shawn M. Graham.
 
-My goal is less about 'coverage' or providing you The One True History, but to open the door for you to consider the multiple histories and perspectives an inquiry into this broad topic might reveal. 
+## Local Development
 
-Ready? You should start with [the syllabus](syllabus.html).
+```bash
+python build.py
+python -m http.server --directory docs 8000
+```
 
-## A bit of fun: what would this course site look like in earlier eras of the internet?
+Open http://localhost:8000 in your browser. Click Eras in the header (or press E) to switch between PLATO IV, Dial-Up BBS, Early Web (1995), Web 2.0, and Modern modes, or link directly with ?era=plato, ?era=bbs, ?era=web1995, ?era=web20, or ?era=modern.
 
-Click the **Eras** button in the top header (or press `E`) to restyle this entire website as you might have encountered it on:
+Adding Course Content
 
-1. **PLATO IV (1972)** — Monochrome orange-on-black plasma graphics terminal at the University of Illinois.
-2. **Dial-Up BBS (1988)** — ANSI text menus, ASCII frames, and 2400-baud hobbyist bulletin boards.
-3. **Early Web (ca. 1995)** — Netscape Navigator silver gray, Times New Roman, classic blue links, and beveled borders.
-4. **Web 2.0 (2007)** — Glossy gradients, rounded tabs, drop shadows, and eternal `BETA` badges.
-5. **Modern Web (2026)** — Responsive grid layout, accessible typography, and semantic HTML5.
+Create or edit .md files inside content/ and rerun python build.py. Supported media shortcodes:
 
-## Early Network Topology
+```
+    {{image src="static/media/example.png" alt="..." caption="..."}}
+
+    {{video src="static/media/clip.mp4" caption="..."}} or {{video youtube="VIDEO_ID" caption="..."}}
+
+    {{audio src="static/media/clip.wav" title="..." caption="..."}}
+
+    {{map lat="40.11" lon="-88.22" zoom="13" label="..." caption="..."}}
+
+    {{model src="static/media/artifact.glb" alt="..." caption="..."}}
+
+    {{iframe src="https://..." title="..." height="400" caption="..."}}
+```
+
+## example:
 
 {{image src="static/media/arpanet-1969.svg" alt="Diagram of the December 1969 4-node ARPANET topology" caption="Figure 1: The original four ARPANET Interface Message Processor (IMP) nodes in December 1969."}}
 
-## Quick Links
+## Ok, so:
 
-- Read the [Course Syllabus](syllabus.html) for grading, readings, and policies.
-- Browse the [12-Week Schedule](schedule.html) for weekly primary sources and labs.
-- Review [Assignments & Projects](assignments.html).
-- Explore the [Media & Archive Sandbox](resources.html) to test images, audio, video, maps, 3D objects, and iframes.
+1. Update your content.
+2. Set up your config.json as desired.
+3. Run `python build.py` to generate the `docs/` output folder and starter media files.
+4. Preview locally with `python -m http.server --directory docs 8000`.
+5. Push to GitHub and enable **Settings → Pages → GitHub Actions** (using `.github/workflows/deploy.yml`) or **Deploy from a branch (`main` / `/docs`)**.
+
+To spin up a new course (e.g., HIST5706 without the Era switcher, or another media history course with it enabled):
+
+Edit config.json (change course_code, site_title, instructor, quick_info, eras.storage_key, and optionally set "eras": { "enabled": false }).
+
