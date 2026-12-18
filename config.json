@@ -1,0 +1,46 @@
+{
+  "lang": "en",
+  "course_code": "HIST1900a",
+  "site_title": "HIST1900a: History of the Internet",
+  "site_tagline": "An archaeological approach",
+  "term": "Winter 2026",
+  "department": "Department of History",
+  "instructor": {
+    "name": "Prof. S. Graham",
+    "email": "shawn.graham@carleton.ca",
+    "student_hours": "Wednesdays, 13:30–15:30",
+    "office_location": "PA 406; XLab PA435-439"
+  },
+  "quick_info_title": "Course Quick Info",
+  "quick_info": [
+    { "label": "Term", "value": "Winter 2026" },
+    { "label": "Meeting", "value": "Weds & Fri 1:05-2:25" },
+    { "label": "Location", "value": "Check Brightspace for room location." },
+    { "label": "Instructor", "value": "Prof. S. Graham" },
+    { "label": "Student Hours", "value": "Tues 10:00-12:00, library coffeeshop." }
+  ],
+  "eras": {
+    "enabled": false,
+    "default": "modern",
+    "storage_key": "hist1900-era",
+    "widget_title": "Time-Travel Mode",
+    "widget_description": "Use the Eras button in the header to experience this course site through five historical interfaces."
+  },
+  "slides": {
+    "enabled": true,
+    "nav_title": "Slides",
+    "nav_order": 5,
+    "index_title": "Lecture Slides",
+    "index_section": "Presentations",
+    "index_subtitle": "Not every class, but many.",
+    "default_theme": "night"
+  },
+  "footer_text": "Original Content cc-by [Shawn Graham](https://shawngraham.github.io); created using a [bespoke python-powered static site generator](https://github.com/shawngraham/coursesite-generator)",
+  "paths": {
+    "content": "content",
+    "slides": "slides",
+    "templates": "templates",
+    "static": "static",
+    "output": "docs"
+  }
+}
