@@ -1,4 +1,6 @@
 ---
+title: 'Welcome and Getting Settled'
+date: '2026-09-08'
 theme: 'night'
 transition: 'fade'
 backgroundTransition: 'fade'
