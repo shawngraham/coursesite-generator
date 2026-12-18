@@ -42,5 +42,9 @@
     "templates": "templates",
     "static": "static",
     "output": "docs"
+  },
+  "search": {
+    "enabled": true,
+    "placeholder": "Search course... (/)"
   }
 }
