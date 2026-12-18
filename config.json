@@ -1,13 +1,13 @@
 {
   "lang": "en",
-  "course_code": "HIST1900a",
-  "site_title": "HIST1900a: History of the Internet",
-  "site_tagline": "An archaeological approach",
+  "course_code": "HISTxxx",
+  "site_title": "HISTxxx: A course site generator",
+  "site_tagline": "Everyone loves a static site generator",
   "term": "Winter 2026",
   "department": "Department of History",
   "instructor": {
-    "name": "Prof. S. Graham",
-    "email": "shawn.graham@carleton.ca",
+    "name": "Prof. Your Name",
+    "email": "your.name@your.school",
     "student_hours": "Wednesdays, 13:30–15:30",
     "office_location": "PA 406; XLab PA435-439"
   },
@@ -16,7 +16,7 @@
     { "label": "Term", "value": "Winter 2026" },
     { "label": "Meeting", "value": "Weds & Fri 1:05-2:25" },
     { "label": "Location", "value": "Check Brightspace for room location." },
-    { "label": "Instructor", "value": "Prof. S. Graham" },
+    { "label": "Instructor", "value": "Prof. Y. Name" },
     { "label": "Student Hours", "value": "Tues 10:00-12:00, library coffeeshop." }
   ],
   "eras": {
@@ -35,7 +35,7 @@
     "index_subtitle": "Not every class, but many.",
     "default_theme": "night"
   },
-  "footer_text": "Original Content cc-by [Shawn Graham](https://shawngraham.github.io); created using a [bespoke python-powered static site generator](https://github.com/shawngraham/coursesite-generator)",
+  "footer_text": "Caused to exist cc-by by [Shawn Graham](https://shawngraham.github.io); created using a [bespoke python-powered static site generator](https://github.com/shawngraham/coursesite-generator)",
   "paths": {
     "content": "content",
     "slides": "slides",
