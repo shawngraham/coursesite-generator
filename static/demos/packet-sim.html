@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Packet Switching Interactive Demo</title>
+  <style>
+    body { margin: 0; font-family: ui-monospace, monospace; background: #0f172a; color: #e2e8f0; padding: 16px; }
+    .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    button { background: #2563eb; color: #fff; border: 0; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-family: inherit; }
+    button:hover { background: #1d4ed8; }
+    canvas { width: 100%; max-width: 720px; height: 220px; background: #020617; border: 1px solid #334155; display: block; border-radius: 6px; }
+    .log { margin-top: 10px; font-size: 12px; color: #94a3b8; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <button id="sendBtn">Send 3 Packets (UCLA &rarr; UTAH)</button>
+    <button id="dropBtn">Toggle Link Outage (SRI&ndash;UTAH)</button>
+  </div>
+  <canvas id="net" width="720" height="220"></canvas>
+  <div class="log" id="log">Click "Send 3 Packets" to watch store-and-forward routing adapt around outages.</div>
+  <script>
+    const canvas = document.getElementById("net");
+    const ctx = canvas.getContext("2d");
+    const log = document.getElementById("log");
+    const nodes = {
+      UCLA: { x: 80, y: 110 },
+      SRI:  { x: 260, y: 50 },
+      UCSB: { x: 260, y: 170 },
+      BBN:  { x: 450, y: 110 },
+      UTAH: { x: 640, y: 110 }
+    };
+    let outage = false;
+    let packets = [];
+
+    document.getElementById("dropBtn").onclick = () => {
+      outage = !outage;
+      log.textContent = outage
+        ? "SRI-BBN link DOWN: IMPs rerouting packets via UCSB."
+        : "SRI-BBN link RESTORED: shortest path active.";
+    };
+
+    document.getElementById("sendBtn").onclick = () => {
+      const colors = ["#38bdf8", "#4ade80", "#facc15"];
+      for (let i = 0; i < 3; i++) {
+        const route = outage
+          ? ["UCLA", "UCSB", "BBN", "UTAH"]
+          : (i === 1 ? ["UCLA", "UCSB", "BBN", "UTAH"] : ["UCLA", "SRI", "BBN", "UTAH"]);
+        packets.push({ id: i + 1, route, seg: 0, t: -i * 0.35, color: colors[i] });
+      }
+      log.textContent = "Transmitting 3 datagrams independently across IMP nodes...";
+    };
+
+    function drawLink(a, b, broken) {
+      ctx.save();
+      ctx.strokeStyle = broken ? "#ef4444" : "#334155";
+      ctx.lineWidth = 3;
+      if (broken) ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(nodes[a].x, nodes[a].y);
+      ctx.lineTo(nodes[b].x, nodes[b].y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawLink("UCLA", "SRI", false);
+      drawLink("UCLA", "UCSB", false);
+      drawLink("SRI", "BBN", outage);
+      drawLink("UCSB", "BBN", false);
+      drawLink("BBN", "UTAH", false);
+
+      for (const [name, p] of Object.entries(nodes)) {
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "11px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(name, p.x, p.y + 4);
+      }
+
+      packets = packets.filter((pkt) => {
+        pkt.t += 0.022;
+        if (pkt.t < 0) return true;
+        if (pkt.t >= 1) {
+          pkt.t = 0;
+          pkt.seg += 1;
+        }
+        if (pkt.seg >= pkt.route.length - 1) return false;
+        const a = nodes[pkt.route[pkt.seg]];
+        const b = nodes[pkt.route[pkt.seg + 1]];
+        const x = a.x + (b.x - a.x) * pkt.t;
+        const y = a.y + (b.y - a.y) * pkt.t;
+        ctx.fillStyle = pkt.color;
+        ctx.fillRect(x - 7, y - 7, 14, 14);
+        ctx.fillStyle = "#020617";
+        ctx.font = "bold 10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(String(pkt.id), x, y + 3);
+        return true;
+      });
+
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+</body>
+</html>

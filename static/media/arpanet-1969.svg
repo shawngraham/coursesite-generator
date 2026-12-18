@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="1969 4-Node ARPANET Topology">
+  <rect width="760" height="400" fill="#0f172a"/>
+  <text x="380" y="38" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="20" font-weight="bold">ARPANET 4-NODE TOPOLOGY — DECEMBER 1969</text>
+  <line x1="150" y1="150" x2="180" y2="290" stroke="#38bdf8" stroke-width="3"/>
+  <line x1="150" y1="150" x2="360" y2="290" stroke="#38bdf8" stroke-width="3"/>
+  <line x1="180" y1="290" x2="360" y2="290" stroke="#38bdf8" stroke-width="3"/>
+  <line x1="150" y1="150" x2="590" y2="170" stroke="#38bdf8" stroke-width="3"/>
+  <g font-family="monospace" font-size="13" fill="#f8fafc">
+    <rect x="75" y="110" width="150" height="58" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="150" y="135" text-anchor="middle" font-weight="bold">SRI (Node 2)</text>
+    <text x="150" y="154" text-anchor="middle" fill="#94a3b8">SDS 940</text>
+
+    <rect x="105" y="262" width="150" height="58" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="180" y="287" text-anchor="middle" font-weight="bold">UCSB (Node 3)</text>
+    <text x="180" y="306" text-anchor="middle" fill="#94a3b8">IBM 360/75</text>
+
+    <rect x="295" y="262" width="150" height="58" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="370" y="287" text-anchor="middle" font-weight="bold">UCLA (Node 1)</text>
+    <text x="370" y="306" text-anchor="middle" fill="#94a3b8">Sigma 7</text>
+
+    <rect x="515" y="135" width="160" height="58" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="595" y="160" text-anchor="middle" font-weight="bold">UTAH (Node 4)</text>
+    <text x="595" y="179" text-anchor="middle" fill="#94a3b8">DEC PDP-10</text>
+  </g>
+  <text x="380" y="370" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="12">50 kbps leased AT&amp;T lines connecting Honeywell DDP-516 IMPs</text>
+</svg>

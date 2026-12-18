@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>{{slide_title}} — {{site_title}}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reset.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/theme/{{theme}}.min.css" id="theme">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/highlight/monokai.min.css">
+  <style>
+    .slide-home-link {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      z-index: 30;
+      padding: 5px 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      opacity: 0.45;
+      transition: opacity 0.2s ease;
+    }
+    .slide-home-link:hover,
+    .slide-home-link:focus {
+      opacity: 1;
+    }
+    @media print {
+      .slide-home-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="slide-home-link" href="{{root}}slides/index.html">&larr; All Slides</a>
+
+  <div class="reveal">
+    <div class="slides">
+      <section
+        data-markdown
+        data-separator="{{separator}}"
+        {{vertical_separator_attr}}
+        data-separator-notes="{{notes_separator}}"
+      >
+        <textarea data-template>
+{{slide_markdown}}
+        </textarea>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/reveal.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/markdown.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/notes.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/search.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/6.0.2/plugin/zoom.min.js"></script>
+  <script>
+    Reveal.initialize(Object.assign({
+      hash: true,
+      plugins: [
+        RevealMarkdown,
+        RevealHighlight,
+        RevealNotes,
+        RevealSearch,
+        RevealZoom
+      ]
+    }, {{reveal_config_json}}));
+  </script>
+</body>
+</html>

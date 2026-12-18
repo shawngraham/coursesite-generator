@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html
+  lang="{{lang}}"
+  data-era="{{default_era}}"
+  data-era-key="{{era_storage_key}}"
+  data-course-code="{{course_code}}"
+  data-eras-enabled="{{eras_enabled}}"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{page_title}} — {{site_title}}</title>
+  <meta name="description" content="{{page_description}}">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (root.getAttribute("data-eras-enabled") !== "true") return;
+      var valid = ["plato", "bbs", "web1995", "web20", "modern"];
+      var key = root.getAttribute("data-era-key") || "course-site-era";
+      var def = root.getAttribute("data-era") || "modern";
+      var params = new URLSearchParams(window.location.search);
+      var qEra = params.get("era");
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var era = valid.indexOf(qEra) !== -1 ? qEra : (valid.indexOf(saved) !== -1 ? saved : def);
+      root.setAttribute("data-era", era);
+      if (qEra && valid.indexOf(qEra) !== -1) {
+        try { localStorage.setItem(key, qEra); } catch (e) {}
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{root}}static/css/base.css">
+  <link rel="stylesheet" href="{{root}}static/css/eras.css">{{extra_head}}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  {{era_strip_html}}
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a class="site-brand" href="{{root}}index.html">{{site_title}}</a>
+        <p class="site-tagline">{{site_tagline}}</p>
+      </div>
+
+      {{era_picker_html}}
+    </div>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        {{nav_html}}
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout-shell">
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <div class="page-kicker">{{page_section}}</div>
+        <h1 class="page-title">{{page_title}}</h1>
+        {{subtitle_html}}
+      </header>
+
+      <article class="prose">
+        {{content}}
+      </article>
+    </main>
+
+    <aside class="sidebar" aria-label="Course quick panel">
+      {{quick_info_html}}
+      {{era_sidebar_html}}
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>{{site_title}} &bull; {{footer_text}}</p>
+      <p class="era-footer-stamp" id="era-footer-stamp">Responsive HTML5 &amp; CSS Grid</p>
+    </div>
+  </footer>
+
+  <script src="{{root}}static/js/main.js" defer></script>
+</body>
+</html>
