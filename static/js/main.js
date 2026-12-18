@@ -5,6 +5,9 @@
   var STORAGE_KEY = rootEl.getAttribute("data-era-key") || "course-site-era";
   var ERAS_ENABLED = rootEl.getAttribute("data-eras-enabled") === "true";
 
+  var navCount = document.querySelectorAll(".nav-link[data-num]").length;
+  var bbsRange = navCount > 1 ? "[1]-[" + Math.min(navCount, 9) + "]" : "[1]";
+
   var ERAS = {
     plato: {
       name: "PLATO IV",
@@ -14,7 +17,7 @@
     bbs: {
       name: "BBS (1988)",
       status: "CONNECTED 2400 BAUD 8-N-1 // ANSI-BBS // SYSOP: " + COMPACT_CODE,
-      footer: "Press [1]-[6] or click menu to navigate boards"
+      footer: "Press " + bbsRange + " or click menu to navigate boards"
     },
     web1995: {
       name: "1995 Web",
@@ -51,6 +54,12 @@
     document.querySelectorAll("[data-era-choice]").forEach(function (btn) {
       btn.classList.toggle("is-selected", btn.getAttribute("data-era-choice") === era);
     });
+  }
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    var tag = el.tagName || "";
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
   }
 
   function initEraSwitcher() {
@@ -93,12 +102,22 @@
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key && e.key.toLowerCase() === "e" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        var tag = (document.activeElement && document.activeElement.tagName) || "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTypingTarget(document.activeElement)) return;
+
+      if (e.key && e.key.toLowerCase() === "e") {
         var cur = rootEl.getAttribute("data-era") || "modern";
         var next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
         applyEra(next);
+        return;
+      }
+
+      if (/^[1-9]$/.test(e.key) && rootEl.getAttribute("data-era") === "bbs") {
+        var link = document.querySelector('.nav-link[data-num="' + e.key + '"]');
+        if (link && link.href) {
+          e.preventDefault();
+          window.location.href = link.href;
+        }
       }
     });
   }
