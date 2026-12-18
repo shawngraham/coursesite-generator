@@ -389,6 +389,103 @@ def render_inline_markdown(text: str, root_prefix: str, config: dict[str, Any]) 
         rendered = rendered.replace(key, val)
     return rendered
 
+LIST_ITEM_RE = re.compile(r"^([ \t]*)([-*]|\d+\.)[ \t]+(.*)$")
+
+
+def _line_indent(line: str) -> int:
+    expanded = line.replace("\t", "    ")
+    return len(expanded) - len(expanded.lstrip(" "))
+
+
+def _parse_list(
+    lines: list[str],
+    start_idx: int,
+    root_prefix: str,
+    placeholders: dict[str, str],
+    is_block_start: Any,
+) -> tuple[str, int]:
+    first_m = LIST_ITEM_RE.match(lines[start_idx])
+    assert first_m is not None
+    base_indent = len(first_m.group(1).replace("\t", "    "))
+    first_marker = first_m.group(2)
+    base_type = "ol" if first_marker.endswith(".") else "ul"
+    start_attr = ""
+    if base_type == "ol":
+        start_num = int(first_marker[:-1])
+        if start_num != 1:
+            start_attr = f' start="{start_num}"'
+
+    items_html: list[str] = []
+    i = start_idx
+
+    while i < len(lines):
+        # Skip blank lines between items of this same list
+        j = i
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        if j >= len(lines):
+            break
+
+        m = LIST_ITEM_RE.match(lines[j])
+        if not m:
+            break
+        cur_indent = len(m.group(1).replace("\t", "    "))
+        cur_type = "ol" if m.group(2).endswith(".") else "ul"
+        if cur_indent != base_indent or cur_type != base_type:
+            break
+
+        i = j + 1
+        text_buf = [m.group(3).strip()]
+        li_parts: list[str] = []
+
+        while i < len(lines):
+            if not lines[i].strip():
+                k = i
+                while k < len(lines) and not lines[k].strip():
+                    k += 1
+                if k >= len(lines):
+                    break
+                km = LIST_ITEM_RE.match(lines[k])
+                if km:
+                    k_indent = len(km.group(1).replace("\t", "    "))
+                    if k_indent > base_indent:
+                        i = k
+                        continue
+                    break
+                if _line_indent(lines[k]) >= base_indent + 2 and not is_block_start(lines[k]):
+                    if text_buf:
+                        li_parts.append(f"<p>{format_inline(' '.join(text_buf), root_prefix, placeholders)}</p>")
+                        text_buf = []
+                    i = k
+                    continue
+                break
+
+            nm = LIST_ITEM_RE.match(lines[i])
+            if nm:
+                n_indent = len(nm.group(1).replace("\t", "    "))
+                if n_indent > base_indent:
+                    if text_buf:
+                        inline_txt = format_inline(" ".join(text_buf), root_prefix, placeholders)
+                        li_parts.append(f"<p>{inline_txt}</p>" if li_parts else inline_txt)
+                        text_buf = []
+                    sub_html, i = _parse_list(lines, i, root_prefix, placeholders, is_block_start)
+                    li_parts.append(sub_html)
+                    continue
+                break
+
+            if is_block_start(lines[i]):
+                break
+
+            text_buf.append(lines[i].strip())
+            i += 1
+
+        if text_buf:
+            inline_txt = format_inline(" ".join(text_buf), root_prefix, placeholders)
+            li_parts.append(f"<p>{inline_txt}</p>" if li_parts else inline_txt)
+
+        items_html.append(f"<li>{''.join(li_parts)}</li>")
+
+    return f"<{base_type}{start_attr}>{''.join(items_html)}</{base_type}>", i
 
 def _parse_blocks(
     text: str,
@@ -478,22 +575,9 @@ def _parse_blocks(
             out.append(f'<div class="table-wrap"><table><thead><tr>{th_html}</tr></thead><tbody>{body_html}</tbody></table></div>')
             continue
 
-        if re.match(r"^[-*]\s+", stripped):
-            items = []
-            while i < len(lines) and re.match(r"^\s*[-*]\s+", lines[i]):
-                item_txt = re.sub(r"^\s*[-*]\s+", "", lines[i])
-                items.append(f"<li>{format_inline(item_txt, root_prefix, placeholders)}</li>")
-                i += 1
-            out.append(f"<ul>{''.join(items)}</ul>")
-            continue
-
-        if re.match(r"^\d+\.\s+", stripped):
-            items = []
-            while i < len(lines) and re.match(r"^\s*\d+\.\s+", lines[i]):
-                item_txt = re.sub(r"^\s*\d+\.\s+", "", lines[i])
-                items.append(f"<li>{format_inline(item_txt, root_prefix, placeholders)}</li>")
-                i += 1
-            out.append(f"<ol>{''.join(items)}</ol>")
+        if LIST_ITEM_RE.match(line):
+            list_html, i = _parse_list(lines, i, root_prefix, placeholders, is_block_start)
+            out.append(list_html)
             continue
 
         p_lines = [stripped]
