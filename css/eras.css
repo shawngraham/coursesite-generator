@@ -1,0 +1,813 @@
+/* ==========================================================================
+   ERA 1: PLATO IV SYSTEM (1972)
+   Orange-on-black plasma display, 512x512 grid vibe, zero border-radius
+   ========================================================================== */
+html[data-era="plato"] {
+  font-family: "Courier New", Courier, "Lucida Console", monospace;
+  color: #ff8c24;
+  background-color: #060402;
+  background-image:
+    linear-gradient(rgba(255, 115, 0, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 115, 0, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html[data-era="plato"] body {
+  text-shadow: 0 0 6px rgba(255, 120, 0, 0.38);
+}
+
+html[data-era="plato"] a {
+  color: #ffc278;
+}
+
+html[data-era="plato"] .era-status-strip {
+  background: #1a0d02;
+  border-bottom: 1px solid #ff7b1c;
+  color: #ffb067;
+  text-transform: uppercase;
+}
+
+html[data-era="plato"] .site-header {
+  border-bottom: 2px solid #ff7b1c;
+  background: rgba(12, 6, 1, 0.94);
+}
+
+html[data-era="plato"] .site-brand {
+  color: #ffb86c;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+html[data-era="plato"] .site-brand::before {
+  content: "[PLATO] ";
+}
+
+html[data-era="plato"] .nav-link,
+html[data-era="plato"] .era-toggle-btn,
+html[data-era="plato"] .quick-era-pills button,
+html[data-era="plato"] .era-menu button {
+  background: #0b0602;
+  color: #ff9436;
+  border: 1px solid #ff7b1c;
+  border-radius: 0;
+}
+
+html[data-era="plato"] .nav-link::before {
+  content: "[F" attr(data-num) "] ";
+}
+
+html[data-era="plato"] .nav-link.is-active,
+html[data-era="plato"] .nav-link:hover,
+html[data-era="plato"] .era-toggle-btn:hover,
+html[data-era="plato"] .quick-era-pills button:hover,
+html[data-era="plato"] .era-menu button:hover,
+html[data-era="plato"] .era-menu button.is-selected {
+  background: #ff7b1c;
+  color: #070401;
+  text-shadow: none;
+}
+
+html[data-era="plato"] .era-menu {
+  background: #090502;
+  border: 2px solid #ff7b1c;
+}
+
+html[data-era="plato"] .main-content,
+html[data-era="plato"] .side-card,
+html[data-era="plato"] .media-figure {
+  background: rgba(10, 6, 2, 0.92);
+  border: 1px solid #ff7b1c;
+}
+
+html[data-era="plato"] .page-header {
+  border-bottom: 1px dashed #ff7b1c;
+}
+
+html[data-era="plato"] .page-title::before {
+  content: "> ";
+}
+
+html[data-era="plato"] h1,
+html[data-era="plato"] h2,
+html[data-era="plato"] h3 {
+  color: #ffbc73;
+  text-transform: uppercase;
+}
+
+html[data-era="plato"] th,
+html[data-era="plato"] td {
+  border: 1px solid #a84e08;
+}
+
+html[data-era="plato"] th {
+  background: #241102;
+  color: #ffc88a;
+}
+
+html[data-era="plato"] pre,
+html[data-era="plato"] blockquote {
+  background: #120801;
+  border: 1px solid #ff7b1c;
+}
+
+html[data-era="plato"] .media-figure img,
+html[data-era="plato"] .hist-map {
+  filter: sepia(1) hue-rotate(-18deg) saturate(2.8) contrast(1.08);
+}
+
+html[data-era="plato"] .media-figure:hover img,
+html[data-era="plato"] .media-figure:hover .hist-map {
+  filter: none;
+}
+
+html[data-era="plato"] .site-footer {
+  border-top: 2px solid #ff7b1c;
+  background: #0a0501;
+}
+
+/* ==========================================================================
+   ERA 2: DIAL-UP BBS (1988)
+   CGA/ANSI palette: bright cyan/yellow/white on deep ANSI blue & black
+   ========================================================================== */
+html[data-era="bbs"] {
+  font-family: "IBM Plex Mono", "Courier New", Consolas, monospace;
+  color: #e0e0e0;
+  background: #000084;
+}
+
+html[data-era="bbs"] a {
+  color: #ffff55;
+}
+
+html[data-era="bbs"] a:hover {
+  background: #55ffff;
+  color: #000084;
+}
+
+html[data-era="bbs"] .era-status-strip {
+  background: #00aaaa;
+  color: #000000;
+  font-weight: 700;
+  border-bottom: 2px solid #ffffff;
+}
+
+html[data-era="bbs"] .site-header {
+  background: #0000aa;
+  border-bottom: 4px double #55ffff;
+}
+
+html[data-era="bbs"] .site-brand {
+  color: #55ffff;
+  text-transform: uppercase;
+}
+
+html[data-era="bbs"] .site-tagline {
+  color: #55ff55;
+}
+
+html[data-era="bbs"] .nav-link,
+html[data-era="bbs"] .era-toggle-btn,
+html[data-era="bbs"] .quick-era-pills button {
+  background: #000000;
+  color: #55ffff;
+  border: 2px solid #55ffff;
+  font-weight: 700;
+}
+
+html[data-era="bbs"] .nav-link::before {
+  content: "[" attr(data-num) "] ";
+  color: #ffff55;
+}
+
+html[data-era="bbs"] .nav-link.is-active,
+html[data-era="bbs"] .era-toggle-btn:hover,
+html[data-era="bbs"] .quick-era-pills button:hover {
+  background: #ffff55;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+html[data-era="bbs"] .nav-link.is-active::before {
+  color: #000000;
+}
+
+html[data-era="bbs"] .era-menu {
+  background: #000055;
+  border: 4px double #ffff55;
+  box-shadow: 8px 8px 0 #000000;
+}
+
+html[data-era="bbs"] .era-menu button {
+  background: #000084;
+  color: #ffffff;
+  border: 1px solid #55ffff;
+}
+
+html[data-era="bbs"] .era-menu button:hover,
+html[data-era="bbs"] .era-menu button.is-selected {
+  background: #00aaaa;
+  color: #000000;
+}
+
+html[data-era="bbs"] .main-content,
+html[data-era="bbs"] .side-card {
+  background: #000000;
+  border: 4px double #55ffff;
+  box-shadow: 8px 8px 0 #000033;
+}
+
+html[data-era="bbs"] .page-header {
+  border-bottom: 2px solid #ff55ff;
+}
+
+html[data-era="bbs"] .page-kicker {
+  color: #ff55ff;
+}
+
+html[data-era="bbs"] .page-title {
+  color: #ffff55;
+}
+
+html[data-era="bbs"] h2,
+html[data-era="bbs"] h3 {
+  color: #55ff55;
+}
+
+html[data-era="bbs"] .media-figure,
+html[data-era="bbs"] pre,
+html[data-era="bbs"] blockquote {
+  background: #000044;
+  border: 2px solid #55ffff;
+}
+
+html[data-era="bbs"] th,
+html[data-era="bbs"] td {
+  border: 1px solid #55ffff;
+}
+
+html[data-era="bbs"] th {
+  background: #0000aa;
+  color: #ffff55;
+}
+
+html[data-era="bbs"] .site-footer {
+  background: #000000;
+  border-top: 4px double #55ffff;
+  color: #55ff55;
+}
+
+/* ==========================================================================
+   ERA 3: EARLY WEB CA. 1995
+   Netscape #C0C0C0 silver gray, Times New Roman, #0000EE links, 3D bevels
+   ========================================================================== */
+html[data-era="web1995"] {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  color: #000000;
+  background-color: #c0c0c0;
+  background-image: radial-gradient(#a8a8a8 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+html[data-era="web1995"] a {
+  color: #0000ee;
+  text-decoration: underline;
+}
+
+html[data-era="web1995"] a:visited {
+  color: #551a8b;
+}
+
+html[data-era="web1995"] .era-status-strip {
+  background: #000080;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  border-bottom: 2px ridge #ffffff;
+}
+
+html[data-era="web1995"] .site-header {
+  background: #c0c0c0;
+  border-bottom: 3px ridge #ffffff;
+}
+
+html[data-era="web1995"] .site-brand {
+  color: #800000;
+  font-size: 1.75rem;
+}
+
+html[data-era="web1995"] .nav-link,
+html[data-era="web1995"] .era-toggle-btn,
+html[data-era="web1995"] .quick-era-pills button,
+html[data-era="web1995"] .era-menu button {
+  background: #c0c0c0;
+  color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.85rem;
+  border: 2px outset #ffffff;
+  text-decoration: none;
+}
+
+html[data-era="web1995"] .nav-link.is-active,
+html[data-era="web1995"] .era-menu button.is-selected {
+  border-style: inset;
+  background: #dfdfdf;
+  font-weight: 700;
+}
+
+html[data-era="web1995"] .era-menu {
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+}
+
+html[data-era="web1995"] .main-content {
+  background: #ffffff;
+  border: 3px inset #dfdfdf;
+}
+
+html[data-era="web1995"] .side-card {
+  background: #ffffcc;
+  border: 3px ridge #ffffff;
+}
+
+html[data-era="web1995"] .page-header {
+  border-bottom: 4px groove #c0c0c0;
+}
+
+html[data-era="web1995"] hr {
+  border: 0;
+  height: 4px;
+  border-top: 2px inset #808080;
+  background: #ffffff;
+}
+
+html[data-era="web1995"] .media-figure {
+  background: #e8e8e8;
+  border: 2px ridge #ffffff;
+}
+
+html[data-era="web1995"] table,
+html[data-era="web1995"] th,
+html[data-era="web1995"] td {
+  border: 2px ridge #c0c0c0;
+}
+
+html[data-era="web1995"] th {
+  background: #d8d8d8;
+}
+
+html[data-era="web1995"] pre,
+html[data-era="web1995"] blockquote {
+  background: #f0f0f0;
+  border: 1px solid #808080;
+}
+
+html[data-era="web1995"] .site-footer {
+  background: #c0c0c0;
+  border-top: 3px ridge #ffffff;
+}
+
+/* ==========================================================================
+   ERA 4: WEB 2.0 (2007)
+   Glossy gradients, rounded tabs, drop shadows, pastel highlights, BETA badge
+   ========================================================================== */
+html[data-era="web20"] {
+  font-family: "Trebuchet MS", "Lucida Grande", "Segoe UI", Arial, sans-serif;
+  color: #2b3440;
+  background: repeating-linear-gradient(
+    -45deg,
+    #eef3f8,
+    #eef3f8 10px,
+    #e5edf5 10px,
+    #e5edf5 20px
+  );
+}
+
+html[data-era="web20"] a {
+  color: #0b69c7;
+}
+
+html[data-era="web20"] .era-status-strip {
+  background: linear-gradient(to bottom, #4b5563, #2d3748);
+  color: #f8fafc;
+}
+
+html[data-era="web20"] .site-header {
+  background: linear-gradient(to bottom, #ffffff 0%, #dce8f5 100%);
+  border-bottom: 1px solid #a8c0d8;
+  box-shadow: 0 3px 10px rgba(0, 40, 90, 0.12);
+}
+
+html[data-era="web20"] .site-brand {
+  color: #164e87;
+}
+
+html[data-era="web20"] .site-brand::after {
+  content: "BETA";
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.65rem;
+  vertical-align: super;
+  color: #ffffff;
+  background: linear-gradient(to bottom, #ff9933, #e66a00);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html[data-era="web20"] .nav-link {
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(to bottom, #f7fafd, #d8e5f3);
+  border: 1px solid #adc4dc;
+  border-bottom: 0;
+  color: #1b4d7e;
+  font-weight: 700;
+}
+
+html[data-era="web20"] .nav-link.is-active,
+html[data-era="web20"] .nav-link:hover {
+  background: linear-gradient(to bottom, #4da3ff 0%, #1d75d8 52%, #1562b8 100%);
+  color: #ffffff;
+  border-color: #1256a3;
+}
+
+html[data-era="web20"] .era-toggle-btn,
+html[data-era="web20"] .quick-era-pills button {
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #8fd348 0%, #5ca91f 55%, #4e9616 100%);
+  color: #ffffff;
+  border: 1px solid #417d11;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+html[data-era="web20"] .era-menu {
+  background: #ffffff;
+  border: 1px solid #9cb8d4;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(15, 45, 80, 0.22);
+}
+
+html[data-era="web20"] .era-menu button {
+  background: #f4f8fc;
+  border: 1px solid #d5e3f0;
+  border-radius: 8px;
+}
+
+html[data-era="web20"] .era-menu button:hover,
+html[data-era="web20"] .era-menu button.is-selected {
+  background: linear-gradient(to bottom, #e5f1fd, #cce2fa);
+  border-color: #5ca2e6;
+}
+
+html[data-era="web20"] .main-content,
+html[data-era="web20"] .side-card {
+  background: #ffffff;
+  border: 1px solid #c5d6e6;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(18, 52, 92, 0.1);
+}
+
+html[data-era="web20"] .page-header {
+  border-bottom: 2px solid #e1ebf5;
+}
+
+html[data-era="web20"] .page-kicker {
+  color: #5ca91f;
+}
+
+html[data-era="web20"] .media-figure {
+  background: linear-gradient(to bottom, #f9fcff, #eef4fa);
+  border: 1px solid #c8daeb;
+  border-radius: 10px;
+}
+
+html[data-era="web20"] th {
+  background: linear-gradient(to bottom, #edf4fb, #dbe8f6);
+  border-bottom: 2px solid #adc6df;
+}
+
+html[data-era="web20"] td {
+  border-bottom: 1px solid #e5eef7;
+}
+
+html[data-era="web20"] pre,
+html[data-era="web20"] blockquote {
+  background: #f3f8fd;
+  border-left: 4px solid #358ae6;
+  border-radius: 6px;
+}
+
+html[data-era="web20"] .site-footer {
+  background: linear-gradient(to bottom, #dce7f3, #c9d9eb);
+  border-top: 1px solid #a8bfd8;
+}
+
+/* ==========================================================================
+   ERA 5: MODERN WEB (2026)
+   Clean academic editorial layout, crisp contrast, subtle surfaces
+   ========================================================================== */
+html[data-era="modern"] {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+html[data-era="modern"] a {
+  color: #2563eb;
+}
+
+html[data-era="modern"] a:hover {
+  color: #1d4ed8;
+}
+
+html[data-era="modern"] .era-status-strip {
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+html[data-era="modern"] .site-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+html[data-era="modern"] .site-brand {
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+html[data-era="modern"] .site-tagline {
+  color: #475569;
+}
+
+html[data-era="modern"] .nav-link {
+  color: #334155;
+  font-weight: 500;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid transparent;
+}
+
+html[data-era="modern"] .nav-link:hover {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+html[data-era="modern"] .nav-link.is-active {
+  color: #2563eb;
+  border-bottom-color: #2563eb;
+  font-weight: 600;
+}
+
+html[data-era="modern"] .era-toggle-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+}
+
+html[data-era="modern"] .era-toggle-btn:hover {
+  background: #e2e8f0;
+}
+
+html[data-era="modern"] .era-menu {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+html[data-era="modern"] .era-menu button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #0f172a;
+}
+
+html[data-era="modern"] .era-menu button:hover,
+html[data-era="modern"] .era-menu button.is-selected {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+html[data-era="modern"] .quick-era-pills button {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #1e293b;
+}
+
+html[data-era="modern"] .quick-era-pills button:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+html[data-era="modern"] .main-content,
+html[data-era="modern"] .side-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+html[data-era="modern"] .page-header {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+html[data-era="modern"] .page-kicker {
+  color: #2563eb;
+}
+
+html[data-era="modern"] .page-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+}
+
+html[data-era="modern"] .page-subtitle {
+  color: #475569;
+}
+
+html[data-era="modern"] .media-figure {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+html[data-era="modern"] th {
+  background: #f1f5f9;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+html[data-era="modern"] td {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+html[data-era="modern"] pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+}
+
+html[data-era="modern"] blockquote {
+  background: #f8fafc;
+  border-left: 4px solid #2563eb;
+  color: #334155;
+}
+
+html[data-era="modern"] .site-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+/* ==========================================================================
+   ADMONITIONS ACROSS THE FIVE ERAS
+   ========================================================================== */
+html[data-era="plato"] .admonition {
+  background: #120801;
+  border: 1px solid #ff7b1c;
+  border-left: 6px solid #ff7b1c;
+  border-radius: 0;
+}
+
+html[data-era="plato"] .admonition-title {
+  background: #ff7b1c;
+  color: #070401;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+html[data-era="plato"] .admonition-title::before {
+  content: "[!] ";
+}
+
+html[data-era="bbs"] .admonition {
+  background: #000044;
+  border: 3px double #55ffff;
+}
+
+html[data-era="bbs"] .admonition--success { border-color: #55ff55; }
+html[data-era="bbs"] .admonition--warning { border-color: #ffff55; }
+html[data-era="bbs"] .admonition--danger  { border-color: #ff5555; }
+
+html[data-era="bbs"] .admonition-title {
+  background: #0000aa;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+html[data-era="bbs"] .admonition--success .admonition-title { color: #55ff55; }
+html[data-era="bbs"] .admonition--warning .admonition-title { color: #ffff55; }
+html[data-era="bbs"] .admonition--danger  .admonition-title { color: #ff5555; }
+
+html[data-era="web1995"] .admonition {
+  background: #ffffcc;
+  border: 3px ridge #ffffff;
+}
+
+html[data-era="web1995"] .admonition-title {
+  background: #000080;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+html[data-era="web1995"] .admonition--success .admonition-title { background: #006600; }
+html[data-era="web1995"] .admonition--warning .admonition-title { background: #996600; }
+html[data-era="web1995"] .admonition--danger  .admonition-title { background: #990000; }
+
+html[data-era="web20"] .admonition {
+  border-radius: 10px;
+  border: 1px solid #c5d6e6;
+  border-left: 5px solid var(--adm-accent);
+  box-shadow: 0 3px 10px rgba(18, 52, 92, 0.1);
+}
+
+html[data-era="web20"] .admonition-title {
+  border-radius: 9px 9px 0 0;
+}
+
+html[data-era="modern"] .admonition {
+  border-radius: 8px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   SEARCH BOX ACROSS THE FIVE ERAS
+   ========================================================================== */
+html[data-era="plato"] .search-input,
+html[data-era="plato"] .search-results {
+  background: #090502;
+  color: #ffb067;
+  border: 1px solid #ff7b1c;
+  border-radius: 0;
+}
+html[data-era="plato"] .search-input::placeholder { color: #a85614; }
+html[data-era="plato"] .search-result-item { border: 1px solid transparent; }
+html[data-era="plato"] .search-result-item:hover { background: #ff7b1c; color: #070401; }
+html[data-era="plato"] .search-results mark { background: #ff7b1c; color: #070401; }
+
+html[data-era="bbs"] .search-input {
+  background: #000000;
+  color: #ffff55;
+  border: 2px solid #55ffff;
+}
+html[data-era="bbs"] .search-input::placeholder { color: #00aaaa; }
+html[data-era="bbs"] .search-results {
+  background: #000055;
+  border: 4px double #ffff55;
+  box-shadow: 8px 8px 0 #000000;
+}
+html[data-era="bbs"] .search-result-item { color: #ffffff; border: 1px solid #55ffff; }
+html[data-era="bbs"] .search-result-item:hover { background: #00aaaa; color: #000000; }
+html[data-era="bbs"] .search-results mark { background: #ffff55; color: #000000; }
+
+html[data-era="web1995"] .search-input {
+  background: #ffffff;
+  color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+  border: 2px inset #808080;
+}
+html[data-era="web1995"] .search-results {
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+}
+html[data-era="web1995"] .search-result-item {
+  background: #ffffff;
+  border: 1px solid #808080;
+  color: #0000ee;
+}
+html[data-era="web1995"] .search-result-item:hover { background: #ffffcc; }
+
+html[data-era="web20"] .search-input {
+  background: #ffffff;
+  border: 1px solid #9cb8d4;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+html[data-era="web20"] .search-results {
+  background: #ffffff;
+  border: 1px solid #9cb8d4;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(15, 45, 80, 0.22);
+}
+html[data-era="web20"] .search-result-item { border-radius: 8px; color: #1b4d7e; }
+html[data-era="web20"] .search-result-item:hover { background: #e5f1fd; }
+
+html[data-era="modern"] .search-input {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+}
+html[data-era="modern"] .search-input:focus {
+  outline: 2px solid #93c5fd;
+  background: #ffffff;
+}
+html[data-era="modern"] .search-results {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+}
+html[data-era="modern"] .search-result-item { border-radius: 8px; color: #0f172a; }
+html[data-era="modern"] .search-result-item:hover { background: #eff6ff; }
+html[data-era="modern"] .search-results mark { background: #fef08a; color: #0f172a; padding: 0 2px; border-radius: 2px; }
