@@ -20,7 +20,7 @@
     { "label": "Student Hours", "value": "Tues 10:00-12:00, library coffeeshop." }
   ],
   "eras": {
-    "enabled": false,
+    "enabled": true,
     "default": "modern",
     "storage_key": "hist1900-era",
     "widget_title": "Time-Travel Mode",
