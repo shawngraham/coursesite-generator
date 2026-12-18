@@ -4,7 +4,7 @@ Static site generator for course websites.
 Reads course metadata from config.json (or --config <file>):
 - Transforms content/**/*.md into docs/**/*.html
 - Transforms slides/**/*.md into reveal.js decks in docs/slides/**/*.html
-- Auto-generates docs/slides/index.html
+- Auto-generates docs/slides/index.html and docs/search-index.json
 - Copies static/ into docs/static/
 Uses only Python's standard library.
 """
@@ -54,6 +54,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "index_subtitle": "Interactive reveal.js decks compiled from slides/*.md.",
         "default_theme": "night",
     },
+    "search": {
+        "enabled": True,
+        "placeholder": "Search course... (/)",
+    },
     "footer_text": "Built with `build.py` &bull; Served on GitHub Pages",
     "paths": {
         "content": "content",
@@ -62,6 +66,19 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "static": "static",
         "output": "docs",
     },
+}
+
+ADMONITION_ALIASES = {
+    "caution": "warning",
+    "important": "warning",
+    "attention": "warning",
+    "error": "danger",
+    "bug": "danger",
+    "hint": "tip",
+    "check": "success",
+    "done": "success",
+    "abstract": "info",
+    "summary": "info",
 }
 
 
@@ -166,10 +183,14 @@ def resolve_url(url: str, root_prefix: str) -> str:
 
 def parse_attrs(attr_str: str) -> dict[str, str]:
     attrs: dict[str, str] = {}
-    for key, val in re.findall(r'(\w+)\s*=\s*"([^"]*)"', attr_str):
-        attrs[key.lower()] = val
-    for key, val in re.findall(r"(\w+)\s*=\s*'([^']*)'", attr_str):
-        attrs.setdefault(key.lower(), val)
+    pattern = r'(\w+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\']+))'
+    for m in re.finditer(pattern, attr_str):
+        val = (
+            m.group(2)
+            if m.group(2) is not None
+            else (m.group(3) if m.group(3) is not None else m.group(4))
+        )
+        attrs[m.group(1).lower()] = val
     return attrs
 
 
@@ -278,10 +299,50 @@ def render_shortcode(tag: str, attr_str: str, root_prefix: str, flags: dict[str,
     return html.escape(f"{{{{{tag} {attr_str}}}}}")
 
 
+def render_admonition(attr_str: str, inner_html: str) -> str:
+    attrs = parse_attrs(attr_str)
+    raw_type = attrs.get("type", "note").strip().lower()
+    adm_type = ADMONITION_ALIASES.get(raw_type, raw_type)
+    if adm_type not in {"note", "info", "tip", "success", "warning", "danger"}:
+        adm_type = "note"
+
+    if "title" in attrs:
+        title = attrs["title"]
+    else:
+        title = raw_type.capitalize() if raw_type else "Note"
+
+    collapsible = attrs.get("collapsible", "").lower() == "true" or "open" in attrs
+    if collapsible:
+        is_open = attrs.get("open", "true").lower() != "false"
+        open_attr = " open" if is_open else ""
+        summary_text = html.escape(title or adm_type.capitalize())
+        return (
+            f'<details class="admonition admonition--{adm_type}"{open_attr}>'
+            f'<summary class="admonition-title">{summary_text}</summary>'
+            f'<div class="admonition-body">{inner_html}</div>'
+            f"</details>"
+        )
+
+    title_html = f'<div class="admonition-title">{html.escape(title)}</div>' if title else ""
+    return (
+        f'<aside class="admonition admonition--{adm_type}" role="note">'
+        f"{title_html}"
+        f'<div class="admonition-body">{inner_html}</div>'
+        f"</aside>"
+    )
+
+
 def slugify(text: str) -> str:
     clean = re.sub(r"<[^>]+>", "", text).lower()
     clean = re.sub(r"[^a-z0-9\s-]", "", clean).strip()
     return re.sub(r"[\s-]+", "-", clean) or "section"
+
+
+def html_to_search_text(raw_html: str) -> str:
+    cleaned = re.sub(r"<(script|style|svg)\b[^>]*>.*?</\1>", " ", raw_html, flags=re.DOTALL | re.IGNORECASE)
+    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+    cleaned = html.unescape(cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 
 def format_inline(text: str, root_prefix: str, placeholders: dict[str, str]) -> str:
@@ -324,48 +385,17 @@ def render_inline_markdown(text: str, root_prefix: str, config: dict[str, Any]) 
     placeholders: dict[str, str] = {}
     expanded = expand_config_tokens(text, config)
     rendered = format_inline(expanded, root_prefix, placeholders)
-    for key, val in placeholders.items():
+    for key, val in reversed(list(placeholders.items())):
         rendered = rendered.replace(key, val)
     return rendered
 
 
-def render_markdown(md_text: str, root_prefix: str, config: dict[str, Any]) -> tuple[str, dict[str, bool]]:
-    placeholders: dict[str, str] = {}
-    block_placeholders: dict[str, str] = {}
-    flags = {"has_map": False, "has_model": False}
-
-    def _fence_repl(m: re.Match[str]) -> str:
-        lang = m.group(1).strip()
-        code = html.escape(m.group(2).rstrip("\n"))
-        cls = f' class="language-{html.escape(lang)}"' if lang else ""
-        key = f"@@FENCE:{len(placeholders)}@@"
-        placeholders[key] = f"<pre><code{cls}>{code}</code></pre>"
-        return f"\n{key}\n"
-
-    text = re.sub(r"```([A-Za-z0-9_-]*)\r?\n(.*?)\r?\n```", _fence_repl, md_text, flags=re.DOTALL)
-
-    def _inline_protect(m: re.Match[str]) -> str:
-        key = f"@@CODE:{len(placeholders)}@@"
-        placeholders[key] = f"<code>{html.escape(m.group(1))}</code>"
-        return key
-
-    text = re.sub(r"`([^`\n]+)`", _inline_protect, text)
-
-    # Expand {{config.*}} tokens after protecting code examples
-    text = expand_config_tokens(text, config)
-
-    def _sc_repl(m: re.Match[str]) -> str:
-        key = f"@@BLOCK:{len(block_placeholders)}@@"
-        block_placeholders[key] = render_shortcode(m.group(1), m.group(2), root_prefix, flags)
-        return f"\n{key}\n"
-
-    text = re.sub(
-        r"\{\{(image|video|audio|map|model|iframe)\b([^}]*)\}\}",
-        _sc_repl,
-        text,
-        flags=re.IGNORECASE,
-    )
-
+def _parse_blocks(
+    text: str,
+    root_prefix: str,
+    placeholders: dict[str, str],
+    block_placeholders: dict[str, str],
+) -> str:
     lines = text.splitlines()
     out: list[str] = []
     i = 0
@@ -474,10 +504,61 @@ def render_markdown(md_text: str, root_prefix: str, config: dict[str, Any]) -> t
         p_html = format_inline(" ".join(p_lines), root_prefix, placeholders)
         out.append(f"<p>{p_html}</p>")
 
-    result = "\n".join(out)
-    for key, val in block_placeholders.items():
+    return "\n".join(out)
+
+
+def render_markdown(md_text: str, root_prefix: str, config: dict[str, Any]) -> tuple[str, dict[str, bool]]:
+    placeholders: dict[str, str] = {}
+    block_placeholders: dict[str, str] = {}
+    flags = {"has_map": False, "has_model": False}
+
+    def _fence_repl(m: re.Match[str]) -> str:
+        lang = m.group(1).strip()
+        code = html.escape(m.group(2).rstrip("\n"))
+        cls = f' class="language-{html.escape(lang)}"' if lang else ""
+        key = f"@@FENCE:{len(placeholders)}@@"
+        placeholders[key] = f"<pre><code{cls}>{code}</code></pre>"
+        return f"\n{key}\n"
+
+    text = re.sub(r"```([A-Za-z0-9_-]*)\r?\n(.*?)\r?\n```", _fence_repl, md_text, flags=re.DOTALL)
+
+    def _inline_protect(m: re.Match[str]) -> str:
+        key = f"@@CODE:{len(placeholders)}@@"
+        placeholders[key] = f"<code>{html.escape(m.group(1))}</code>"
+        return key
+
+    text = re.sub(r"`([^`\n]+)`", _inline_protect, text)
+    text = expand_config_tokens(text, config)
+
+    def _sc_repl(m: re.Match[str]) -> str:
+        key = f"@@BLOCK:{len(block_placeholders)}@@"
+        block_placeholders[key] = render_shortcode(m.group(1), m.group(2), root_prefix, flags)
+        return f"\n{key}\n"
+
+    text = re.sub(
+        r"\{\{(image|video|audio|map|model|iframe)\b([^}]*)\}\}",
+        _sc_repl,
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    def _adm_repl(m: re.Match[str]) -> str:
+        inner_html = _parse_blocks(m.group(3), root_prefix, placeholders, block_placeholders)
+        key = f"@@BLOCK:{len(block_placeholders)}@@"
+        block_placeholders[key] = render_admonition(m.group(2), inner_html)
+        return f"\n{key}\n"
+
+    text = re.sub(
+        r"\{\{%\s*(admonition|callout)\b(.*?)%\}\}(.*?)\{\{%\s*/\1\s*%\}\}",
+        _adm_repl,
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+
+    result = _parse_blocks(text, root_prefix, placeholders, block_placeholders)
+    for key, val in reversed(list(block_placeholders.items())):
         result = result.replace(f"<p>{key}</p>", val).replace(key, val)
-    for key, val in placeholders.items():
+    for key, val in reversed(list(placeholders.items())):
         result = result.replace(key, val)
 
     return result, flags
@@ -592,6 +673,20 @@ def render_base_page(
         era_picker_html = ""
         era_sidebar_html = ""
 
+    search_cfg = config.get("search", {})
+    if search_cfg.get("enabled", True):
+        placeholder = html.escape(str(search_cfg.get("placeholder", "Search course... (/)")))
+        search_html = (
+            '<div class="site-search" id="site-search" role="search">'
+            '<label class="skip-link" for="site-search-input">Search course site</label>'
+            f'<input id="site-search-input" class="search-input" type="search" '
+            f'placeholder="{placeholder}" autocomplete="off" aria-label="Search course site">'
+            '<div id="search-results" class="search-results" role="region" aria-live="polite" hidden></div>'
+            "</div>"
+        )
+    else:
+        search_html = ""
+
     footer_html = render_inline_markdown(str(config.get("footer_text", "")), root_prefix, config)
 
     return (
@@ -610,6 +705,7 @@ def render_base_page(
         .replace("{{nav_html}}", "\n          ".join(nav_items))
         .replace("{{extra_head}}", extra_head)
         .replace("{{era_strip_html}}", era_strip_html)
+        .replace("{{search_html}}", search_html)
         .replace("{{era_picker_html}}", era_picker_html)
         .replace("{{quick_info_html}}", quick_info_html)
         .replace("{{era_sidebar_html}}", era_sidebar_html)
@@ -637,7 +733,51 @@ def prepare_slide_markdown(body: str, root_prefix: str, config: dict[str, Any]) 
     cleaned = cleaned.replace("</textarea>", "&lt;/textarea&gt;")
     return cleaned.strip()
 
+def strip_slide_notes_for_search(
+    slide_md: str,
+    separator: str,
+    vertical_sep: str | None,
+    notes_separator: str,
+) -> str:
+    fences: dict[str, str] = {}
 
+    def _mask_fence(m: re.Match[str]) -> str:
+        key = f"@@SLIDEFENCE:{len(fences)}@@"
+        fences[key] = m.group(2)
+        return key
+
+    masked = re.sub(r"```([A-Za-z0-9_-]*)\r?\n(.*?)\r?\n```", _mask_fence, slide_md, flags=re.DOTALL)
+
+    sep_pattern = separator if separator != r"^\r?\n---\r?\n$" else r"^[ \t]*---[ \t]*$"
+    try:
+        chunks = re.split(sep_pattern, masked, flags=re.MULTILINE)
+    except re.error:
+        chunks = re.split(r"^[ \t]*---[ \t]*$", masked, flags=re.MULTILINE)
+
+    if vertical_sep:
+        subchunks: list[str] = []
+        for ch in chunks:
+            try:
+                subchunks.extend(re.split(str(vertical_sep), ch, flags=re.MULTILINE))
+            except re.error:
+                subchunks.append(ch)
+        chunks = subchunks
+
+    cleaned_chunks: list[str] = []
+    for ch in chunks:
+        try:
+            m = re.search(notes_separator, ch, flags=re.MULTILINE)
+        except re.error:
+            m = re.search(r"^[Nn]otes?:", ch, flags=re.MULTILINE)
+        if m:
+            ch = ch[:m.start()]
+        for key, code in fences.items():
+            ch = ch.replace(key, code)
+        if ch.strip():
+            cleaned_chunks.append(ch)
+
+    return " ".join(cleaned_chunks)
+    
 def build_slides(
     base_template: str,
     nav_pages: list[dict[str, Any]],
@@ -694,10 +834,21 @@ def build_slides(
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(rendered, encoding="utf-8")
 
+        slide_text = re.sub(r"(?m)^---\s*$", " ", slide_md)
+        visible_slide_md = strip_slide_notes_for_search(
+            slide_md,
+            separator,
+            str(vertical_sep) if vertical_sep else None,
+            notes_separator,
+        )
+        slide_text = re.sub(r"!\[[^\]]*\]\([^)]+\)|[#*_`>|]", " ", visible_slide_md)
+        slide_text = html_to_search_text(slide_text)
         decks.append({
             "title": slide_title,
             "date": str(meta.get("date") or "—"),
             "url": rel_md.with_suffix(".html").as_posix(),
+            "search_url": f"slides/{rel_md.with_suffix('.html').as_posix()}",
+            "text": slide_text,
         })
 
     if decks:
@@ -708,11 +859,14 @@ def build_slides(
         )
         index_content = (
             "<p>Select any lecture deck below to launch the interactive <strong>reveal.js</strong> presentation. "
-            "Inside any deck, <code>O</code> for Slide Overview, or <code>F</code> for Fullscreen.</p>"
+            "Inside any deck, press <code>S</code> for Speaker View, <code>O</code> for Slide Overview, or <code>F</code> for Fullscreen.</p>"
             '<div class="table-wrap"><table><thead><tr>'
             "<th>Presentation</th><th>Date</th>"
             f"</tr></thead><tbody>{rows}</tbody></table></div>"
         )
+    else:
+        index_content = "<p>No slide decks found in <code>slides/</code> yet.</p>"
+
     subtitle = str(slides_cfg.get("index_subtitle", ""))
     subtitle_html = f'<p class="page-subtitle">{html.escape(subtitle)}</p>' if subtitle else ""
 
@@ -767,11 +921,11 @@ def build(config_path: Path) -> None:
 
     base_template = (templates_dir / "base.html").read_text(encoding="utf-8")
 
-    for required_token in ("{{quick_info_html}}", "{{era_picker_html}}", "{{footer_text}}"):
+    for required_token in ("{{quick_info_html}}", "{{era_picker_html}}", "{{search_html}}", "{{footer_text}}"):
         if required_token not in base_template:
             print(
                 f"WARNING: {templates_dir / 'base.html'} is missing {required_token}; "
-                "update templates/base.html to use config.json values."
+                "update templates/base.html to match this build.py."
             )
 
     pages = []
@@ -803,6 +957,8 @@ def build(config_path: Path) -> None:
             "nav_order": int(slides_cfg.get("nav_order", 5)),
         })
     nav_pages.sort(key=lambda p: (p["nav_order"], str(p["nav_title"])))
+
+    search_records: list[dict[str, str]] = []
 
     for page in pages:
         depth = len(page["rel_html"].parent.parts)
@@ -848,7 +1004,31 @@ def build(config_path: Path) -> None:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(rendered, encoding="utf-8")
 
+        search_records.append({
+            "title": page["title"],
+            "section": page["section"],
+            "url": page["url"],
+            "kind": "Page",
+            "text": html_to_search_text(content_html),
+        })
+
     decks = build_slides(base_template, nav_pages, config, slides_dir, templates_dir, output_dir)
+
+    for d in decks:
+        search_records.append({
+            "title": d["title"],
+            "section": f"Slides ({d['date']})" if d["date"] != "—" else "Slides",
+            "url": d["search_url"],
+            "kind": "Slides",
+            "text": d["text"],
+        })
+
+    if config.get("search", {}).get("enabled", True):
+        (output_dir / "search-index.json").write_text(
+            json.dumps(search_records, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
     print(
         f"Built {len(pages)} pages and {len(decks)} slide decks into {output_dir}\n"
         f"Config: {config_path} | course_code={config['course_code']!r} | site_title={config['site_title']!r}"
