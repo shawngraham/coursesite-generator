@@ -8,7 +8,7 @@ subtitle: Objectives, required readings, grading breakdown, and seminar expectat
 
 ## Course Description
 
-How did a Cold War research network become a planetary medium? This course traces the technical, social, and cultural history of computer networking from 1960s packet switching and educational timesharing systems (PLATO) through Usenet, dial-up Bulletin Board Systems (BBS), Gopher, the World Wide Web, Web 2.0, mobile platforms, and contemporary decentralized and AI-mediated networks.
+Lorem ipsum yadda badda bing.
 
 ## Learning Objectives
 
@@ -30,10 +30,9 @@ How did a Cold War research network become a planetary medium? This course trace
 | Weekly Reading Responses & Lab Logs | 25% | Weekly (Tuesdays) |
 | Primary Source RFC / Manual Analysis | 20% | Week 5 |
 | 1995 Web Archaeology Artifact | 25% | Week 8 |
-| Final Curated Digital Archive Project | 30% | Finals Week |
+| Final Curated Digital Archive Project | 30% | Last day of term |
 
 ## Course Policies
 
 - **Attendance & Participation:** Seminars rely on active discussion of primary sources and hands-on media labs.
-- **Accessibility & Devices:** All course materials are served as lightweight static HTML and standard open web formats.
-- **Academic Integrity:** Cite all archival snapshots, emulator captures, and secondary scholarship clearly.
+- etc etc etc 
