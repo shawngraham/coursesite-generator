@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-root="./"
+  data-era="modern"
+  data-era-key="hist1900-era"
+  data-course-code="HIST1900a"
+  data-eras-enabled="true"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On Essays — HIST1900a: History of the Internet</title>
+  <meta name="description" content="An archaeological approach">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (root.getAttribute("data-eras-enabled") !== "true") return;
+      var valid = ["plato", "bbs", "web1995", "web20", "modern"];
+      var key = root.getAttribute("data-era-key") || "course-site-era";
+      var def = root.getAttribute("data-era") || "modern";
+      var params = new URLSearchParams(window.location.search);
+      var qEra = params.get("era");
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var era = valid.indexOf(qEra) !== -1 ? qEra : (valid.indexOf(saved) !== -1 ? saved : def);
+      root.setAttribute("data-era", era);
+      if (qEra && valid.indexOf(qEra) !== -1) {
+        try { localStorage.setItem(key, qEra); } catch (e) {}
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./static/css/base.css">
+  <link rel="stylesheet" href="./static/css/eras.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="era-status-strip" aria-live="polite"><span id="era-status-text">HIST1900a // Modern Web Interface</span><span class="era-shortcut-hint">Tip: Press <kbd>E</kbd> to switch eras</span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a class="site-brand" href="./index.html">HIST1900a: History of the Internet</a>
+        <p class="site-tagline">An archaeological approach</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="site-search" id="site-search" role="search"><label class="skip-link" for="site-search-input">Search course site</label><input id="site-search-input" class="search-input" type="search" placeholder="Search course... (/)" autocomplete="off" aria-label="Search course site"><div id="search-results" class="search-results" role="region" aria-live="polite" hidden></div></div>
+        <div class="era-picker" id="era-picker">
+        <button
+          type="button"
+          class="era-toggle-btn"
+          id="era-toggle-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="era-menu"
+        >
+          <span class="era-btn-label">Eras:</span>
+          <span id="era-current-name">Modern</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div class="era-menu" id="era-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-era-choice="plato">
+            <strong>PLATO IV (1972)</strong>
+            <span>Orange-on-black plasma terminal</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="bbs">
+            <strong>Dial-Up BBS (1988)</strong>
+            <span>ANSI color &amp; double-line ASCII</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web1995">
+            <strong>Early Web (ca. 1995)</strong>
+            <span>Netscape gray, Times &amp; 3D bevels</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web20">
+            <strong>Web 2.0 (2007)</strong>
+            <span>Glossy gradients, tabs &amp; BETA badge</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="modern">
+            <strong>Modern Web (2026)</strong>
+            <span>Clean academic editorial layout</span>
+          </button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a href="./index.html" class="nav-link" data-num="1">Home</a></li>
+          <li><a href="./syllabus.html" class="nav-link" data-num="2">Syllabus</a></li>
+          <li><a href="./schedule.html" class="nav-link" data-num="3">Schedule</a></li>
+          <li><a href="./assignments.html" class="nav-link" data-num="4">Assignments</a></li>
+          <li><a href="./resources.html" class="nav-link" data-num="5">Resources</a></li>
+          <li><a href="./slides/index.html" class="nav-link" data-num="6">Slides</a></li>
+          <li><a href="./about.html" class="nav-link" data-num="7">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout-shell">
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <div class="page-kicker">Course</div>
+        <h1 class="page-title">On Essays</h1>
+        <p class="page-subtitle">Learning to Create Knowledge</p>
+      </header>
+
+      <article class="prose">
+        <p>If you've been practicing taking research memos, if you've been looking at our feedback and thinking about what I or the TAs have said, you are already 9/10s of the way to writing an essay that can critically examine some issue, backed up with meaningful scholarly insight.</p>
+<p>Yes! It's true!</p>
+<aside class="admonition admonition--info" role="note"><div class="admonition-title">Note Making IS Writing</div><div class="admonition-body"><p>The secret to academic writing is that your notes have already done a lot of the thinking for you. An essay is simply the process of arranging these atomic thoughts in a sensible order and then filling in the gaps.</p></div></aside>
+<p>An 'essay' - literally, 'something you try' where you explain a concept to yourself or someone else - is a pedagogical exercise for your mind. Right now, for you, the point of an essay is the <em>doing</em> of it, not the byproduct-of-it-having-been-done (ie, a stack of paper that someone else might read). And frankly, until you've had more experience in dialogue with scholarly literature, digesting it, making sense of it, I don't think you're ready for an essay.</p>
+<p>What's more, the instrumentalization of higher education means that for too many people, such things are regarded as hurdles to jump in order to get a grade. A grade then translates into a better chance at a job. In which case, a rationale response is in fact to use some kind of machine to generate an essay to jump over the hurdle, right? So I haven't assigned you an essay because the pedagogical value of that kind of exercise, <em>right now</em>, at this stage in your scholarly development, would get lost in the noise of instrumentalization. This is why we're going with an <a href="./exit-ticket">Exit Ticket</a> instead.</p>
+<h2 id="but-heres-how-wed-do-an-essay-if-we-were">But, here's how we'd do an essay if we were</h2>
+<ol><li>I'd have all of my research memos in something like <a href="https://obsidian.md" target="_blank" rel="noopener">Obsidian</a> that allows me to create links between ideas. (If you want to see what that's like, you can try a webapp I build called <a href="https://pkm-webnotes.netlify.app" target="_blank" rel="noopener">PKM WebNotes</a>).</li><li>I'd read through my notes and search for connections. I would make those connections using Obsidian's wiki-linking ability (we'll actually practice this kind of thing in class).</li><li>I'd examine the resulting visualization of connected ideas to see what thoughts might <em>emerge</em> from my research memos</li><li>I'd look for pathways in my notes between interesting ideas</li><li>I'd arrange each research memo in sequence along those paths</li><li>I'd write the connecting tissue, the literary flourishes, that explain the connections.</li></ol>
+<p>So why not give that a try for your <em>next</em> class? I think there's a lot of value in the discipline that crafting an essay requires. And if you've learned to make research memos, you will <em>never</em> be at a loss for what to write. The last minute panic of a deadline won't happen, because <em>you've already done all your thinking</em> as a habit, as part of your scholarly reading apparatus.</p>
+<h2 id="make-your-own-luck">Make your own luck</h2>
+<p>That is my hope, my goal, for you. Look, I've been doing this scholar-schtick for almost thirty years now. I do it because I get a buzz out of making the connections, finding the why, the how, and the meaning, behind the things I see in the world. If you can do that too, you'll never have to rely on luck or tricks to get the job etc: you make your own luck by making yourself ready for it.</p>
+      </article>
+    </main>
+
+    <aside class="sidebar" aria-label="Course quick panel">
+      <section class="side-card"><h2>Course Quick Info</h2><dl class="meta-list"><dt>Term</dt><dd>Winter 2026</dd><dt>Meeting</dt><dd>Weds &amp; Fri 1:05-2:25</dd><dt>Location</dt><dd>Check Brightspace for room location.</dd><dt>Instructor</dt><dd>Prof. S. Graham</dd><dt>Student Hours</dt><dd>Tues 10:00-12:00, library coffeeshop.</dd></dl></section>
+      <section class="side-card"><h2>Time-Travel Mode</h2><p>Use the Eras button in the header to experience this course site through five historical interfaces.</p><div class="quick-era-pills"><button type="button" data-era-choice="plato">PLATO</button><button type="button" data-era-choice="bbs">BBS</button><button type="button" data-era-choice="web1995">1995</button><button type="button" data-era-choice="web20">Web 2.0</button><button type="button" data-era-choice="modern">Modern</button></div></section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>HIST1900a: History of the Internet &bull; Original Content cc-by <a href="https://shawngraham.github.io" target="_blank" rel="noopener">Shawn Graham</a>; created using a <a href="https://github.com/shawngraham/coursesite-generator" target="_blank" rel="noopener">bespoke python-powered static site generator</a></p>
+      <p class="era-footer-stamp" id="era-footer-stamp">Responsive HTML5 &amp; CSS Grid</p>
+    </div>
+  </footer>
+
+  <script src="./static/js/main.js" defer></script>
+</body>
+</html>

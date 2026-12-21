@@ -20,6 +20,39 @@ html[data-era="plato"] a {
   color: #ffc278;
 }
 
+/* ==========================================================================
+   BIBLIOGRAPHY ACROSS ERAS
+   ========================================================================== */
+html[data-era="plato"] .bib-entry { border: 1px solid #a84e08; background: #0d0601; }
+html[data-era="plato"] .bib-entry:target { border-color: #ffbc73; background: #261202; }
+
+html[data-era="bbs"] .bib-entry { border: 2px solid #00aaaa; background: #000033; }
+html[data-era="bbs"] .bib-entry:target { border: 3px double #ffff55; background: #000066; }
+
+html[data-era="web1995"] .bib-entry { border: 2px ridge #c0c0c0; background: #f7f7f7; }
+html[data-era="web1995"] .bib-entry:target { background: #ffffcc; border-color: #000080; }
+
+html[data-era="web20"] .bib-entry {
+  border: 1px solid #d5e3f0;
+  border-radius: 10px;
+  background: #f9fcff;
+}
+html[data-era="web20"] .bib-entry:target {
+  border-color: #358ae6;
+  background: #e5f1fd;
+  box-shadow: 0 0 0 3px rgba(53, 138, 230, 0.2);
+}
+
+html[data-era="modern"] .bib-entry {
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+html[data-era="modern"] .bib-entry:target {
+  border-left-color: #2563eb;
+  background: #eff6ff;
+}
 html[data-era="plato"] .era-status-strip {
   background: #1a0d02;
   border-bottom: 1px solid #ff7b1c;

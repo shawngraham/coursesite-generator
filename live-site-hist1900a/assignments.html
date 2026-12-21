@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-root="./"
+  data-era="modern"
+  data-era-key="hist1900-era"
+  data-course-code="HIST1900a"
+  data-eras-enabled="true"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assignments &amp; Projects — HIST1900a: History of the Internet</title>
+  <meta name="description" content="An archaeological approach">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (root.getAttribute("data-eras-enabled") !== "true") return;
+      var valid = ["plato", "bbs", "web1995", "web20", "modern"];
+      var key = root.getAttribute("data-era-key") || "course-site-era";
+      var def = root.getAttribute("data-era") || "modern";
+      var params = new URLSearchParams(window.location.search);
+      var qEra = params.get("era");
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var era = valid.indexOf(qEra) !== -1 ? qEra : (valid.indexOf(saved) !== -1 ? saved : def);
+      root.setAttribute("data-era", era);
+      if (qEra && valid.indexOf(qEra) !== -1) {
+        try { localStorage.setItem(key, qEra); } catch (e) {}
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./static/css/base.css">
+  <link rel="stylesheet" href="./static/css/eras.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="era-status-strip" aria-live="polite"><span id="era-status-text">HIST1900a // Modern Web Interface</span><span class="era-shortcut-hint">Tip: Press <kbd>E</kbd> to switch eras</span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a class="site-brand" href="./index.html">HIST1900a: History of the Internet</a>
+        <p class="site-tagline">An archaeological approach</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="site-search" id="site-search" role="search"><label class="skip-link" for="site-search-input">Search course site</label><input id="site-search-input" class="search-input" type="search" placeholder="Search course... (/)" autocomplete="off" aria-label="Search course site"><div id="search-results" class="search-results" role="region" aria-live="polite" hidden></div></div>
+        <div class="era-picker" id="era-picker">
+        <button
+          type="button"
+          class="era-toggle-btn"
+          id="era-toggle-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="era-menu"
+        >
+          <span class="era-btn-label">Eras:</span>
+          <span id="era-current-name">Modern</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div class="era-menu" id="era-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-era-choice="plato">
+            <strong>PLATO IV (1972)</strong>
+            <span>Orange-on-black plasma terminal</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="bbs">
+            <strong>Dial-Up BBS (1988)</strong>
+            <span>ANSI color &amp; double-line ASCII</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web1995">
+            <strong>Early Web (ca. 1995)</strong>
+            <span>Netscape gray, Times &amp; 3D bevels</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web20">
+            <strong>Web 2.0 (2007)</strong>
+            <span>Glossy gradients, tabs &amp; BETA badge</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="modern">
+            <strong>Modern Web (2026)</strong>
+            <span>Clean academic editorial layout</span>
+          </button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a href="./index.html" class="nav-link" data-num="1">Home</a></li>
+          <li><a href="./syllabus.html" class="nav-link" data-num="2">Syllabus</a></li>
+          <li><a href="./schedule.html" class="nav-link" data-num="3">Schedule</a></li>
+          <li><a href="./assignments.html" class="nav-link is-active" aria-current="page" data-num="4">Assignments</a></li>
+          <li><a href="./resources.html" class="nav-link" data-num="5">Resources</a></li>
+          <li><a href="./slides/index.html" class="nav-link" data-num="6">Slides</a></li>
+          <li><a href="./about.html" class="nav-link" data-num="7">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout-shell">
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <div class="page-kicker">Coursework</div>
+        <h1 class="page-title">Assignments &amp; Projects</h1>
+        <p class="page-subtitle">Learning to Create Knowledge</p>
+      </header>
+
+      <article class="prose">
+        <aside class="admonition admonition--info" role="note"><div class="admonition-title">PMC Centre &amp; Accommodations</div><div class="admonition-body"><p>I will of course make appropriate accommodations where necessary. Just talk with me.</p></div></aside>
+<h2 id="research-memos">Research Memos</h2>
+<p>Periodically, we will do some in-class exercises where you draw on the most recent assigned readings and lectures. The first few of these will ask you to write a précis of one or more of the readings. Then, we will build from that towards deeper engagement with the readings/lecture by learning to craft research notes. Sometimes, you might share what you’ve written with your peers as the starting point for in-class discussion. These précis/research notes will become a resource for you to study to prepare for the Exit Ticket.</p>
+<p>These will be written by-hand, with appropriate accommodations where necessary. Why by hand? Because research suggests that this activates and trains the brain in the ways that we need as a foundation for scholarly training. I want to be reading your work, unfiltered and raw. It’s not about polish; I want to see that you master the basics. See the <a href="./resources.html">course website sections</a> on ‘A Research Memo & Précis’ for the model we’ll follow.</p>
+<aside class="admonition admonition--info" role="note"><div class="admonition-title">These are not essays!</div><div class="admonition-body"><p>I am not asking you to write essays. These are <em>research tools</em> and you are welcome to also use colours, diagrams, arrows, etc to make your meaning clear to yourself <em>and to us</em>. We'll talk about this in class.</p></div></aside>
+<p>These will be done in a <a href="https://www.staples.ca/products/15564-en-hilroy-canada-stitched-exercise-book-10-78-x-7-38-assorted-colours-4-pack" target="_blank" rel="noopener">Hilroy-style notebook</a> that I will provide to you. After an assessment exercise, I will collect these, then return them to you with comments, etc. Sometimes, you will share what you've written with your peers as the starting point for in-class discussion.</p>
+<p>The completed notebook will be a resource for you to study in order to prepare for the Exit Ticket.</p>
+<h3 id="really-no-essays">Really? No Essays?</h3>
+<p>There will be no <a href="./on-essays.html">essays</a>. Also, see <a href="https://aeon.co/essays/writing-essays-by-formula-teaches-students-how-to-not-think" target="_blank" rel="noopener">The Five Paragraph Fetish</a>. What we're doing is the <em>thinking</em> and writing that comes before you try to communicate your thoughts to someone else. We write, after all, to work out what it is we think.</p>
+<h2 id="personal-research-wiki">Personal Research Wiki</h2>
+<p>Once you've done a research memo and received feedback on it, you'll transform your research into an open personal research wiki, using <a href="https://github.com/shawngraham/open-research-notes-template/" target="_blank" rel="noopener">software that I will provide to you</a> (taking into account the feedback you will receive). <strong>This will be a public-facing website</strong>. You are permitted to use a pseudonymn for this work (but of course, letting me know what the pseudonym is!). That is, you will build your own networked representation of your thought; bonuses may be doled out to those who internetwork their wiki with someone else's. You should do this as soon as you receive feedback on your research memo.</p>
+<h2 id="the-exit-ticket">The Exit Ticket</h2>
+<p>At the end of the course, as a final exam, you will write an 'exit ticket'. The Exit Ticket will consist of a single question that you respond to; you will make explicit reference to the various readings (which you have already created précis notes for) in order to craft your response.</p>
+<p>The second part of the Exit Ticket is where you evaluate your development as a student in this course according to the explicit learning outcomes. You can then suggest to me an overall grade for the course that you think your work warrants, as a result.</p>
+<p>If I agree with your assessment, then that is the grade you will receive (thus, you have the opportunity to override the percentage assignment breakdowns).</p>
+<p><strong>When I have disagreed in previous courses</strong> this has been, 9.5 times out of 10, to <em>raise</em> the grade: y'all are too hard on yourselves. If I have disagreed and felt that you've overstated things - if you were the 0.5 out of 10 - I would explain this to you and grade accordingly.</p>
+      </article>
+    </main>
+
+    <aside class="sidebar" aria-label="Course quick panel">
+      <section class="side-card"><h2>Course Quick Info</h2><dl class="meta-list"><dt>Term</dt><dd>Winter 2026</dd><dt>Meeting</dt><dd>Weds &amp; Fri 1:05-2:25</dd><dt>Location</dt><dd>Check Brightspace for room location.</dd><dt>Instructor</dt><dd>Prof. S. Graham</dd><dt>Student Hours</dt><dd>Tues 10:00-12:00, library coffeeshop.</dd></dl></section>
+      <section class="side-card"><h2>Time-Travel Mode</h2><p>Use the Eras button in the header to experience this course site through five historical interfaces.</p><div class="quick-era-pills"><button type="button" data-era-choice="plato">PLATO</button><button type="button" data-era-choice="bbs">BBS</button><button type="button" data-era-choice="web1995">1995</button><button type="button" data-era-choice="web20">Web 2.0</button><button type="button" data-era-choice="modern">Modern</button></div></section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>HIST1900a: History of the Internet &bull; Original Content cc-by <a href="https://shawngraham.github.io" target="_blank" rel="noopener">Shawn Graham</a>; created using a <a href="https://github.com/shawngraham/coursesite-generator" target="_blank" rel="noopener">bespoke python-powered static site generator</a></p>
+      <p class="era-footer-stamp" id="era-footer-stamp">Responsive HTML5 &amp; CSS Grid</p>
+    </div>
+  </footer>
+
+  <script src="./static/js/main.js" defer></script>
+</body>
+</html>

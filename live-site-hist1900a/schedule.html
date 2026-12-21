@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-root="./"
+  data-era="modern"
+  data-era-key="hist1900-era"
+  data-course-code="HIST1900a"
+  data-eras-enabled="true"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly Schedule — HIST1900a: History of the Internet</title>
+  <meta name="description" content="An archaeological approach">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (root.getAttribute("data-eras-enabled") !== "true") return;
+      var valid = ["plato", "bbs", "web1995", "web20", "modern"];
+      var key = root.getAttribute("data-era-key") || "course-site-era";
+      var def = root.getAttribute("data-era") || "modern";
+      var params = new URLSearchParams(window.location.search);
+      var qEra = params.get("era");
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var era = valid.indexOf(qEra) !== -1 ? qEra : (valid.indexOf(saved) !== -1 ? saved : def);
+      root.setAttribute("data-era", era);
+      if (qEra && valid.indexOf(qEra) !== -1) {
+        try { localStorage.setItem(key, qEra); } catch (e) {}
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./static/css/base.css">
+  <link rel="stylesheet" href="./static/css/eras.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="era-status-strip" aria-live="polite"><span id="era-status-text">HIST1900a // Modern Web Interface</span><span class="era-shortcut-hint">Tip: Press <kbd>E</kbd> to switch eras</span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a class="site-brand" href="./index.html">HIST1900a: History of the Internet</a>
+        <p class="site-tagline">An archaeological approach</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="site-search" id="site-search" role="search"><label class="skip-link" for="site-search-input">Search course site</label><input id="site-search-input" class="search-input" type="search" placeholder="Search course... (/)" autocomplete="off" aria-label="Search course site"><div id="search-results" class="search-results" role="region" aria-live="polite" hidden></div></div>
+        <div class="era-picker" id="era-picker">
+        <button
+          type="button"
+          class="era-toggle-btn"
+          id="era-toggle-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="era-menu"
+        >
+          <span class="era-btn-label">Eras:</span>
+          <span id="era-current-name">Modern</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div class="era-menu" id="era-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-era-choice="plato">
+            <strong>PLATO IV (1972)</strong>
+            <span>Orange-on-black plasma terminal</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="bbs">
+            <strong>Dial-Up BBS (1988)</strong>
+            <span>ANSI color &amp; double-line ASCII</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web1995">
+            <strong>Early Web (ca. 1995)</strong>
+            <span>Netscape gray, Times &amp; 3D bevels</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web20">
+            <strong>Web 2.0 (2007)</strong>
+            <span>Glossy gradients, tabs &amp; BETA badge</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="modern">
+            <strong>Modern Web (2026)</strong>
+            <span>Clean academic editorial layout</span>
+          </button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a href="./index.html" class="nav-link" data-num="1">Home</a></li>
+          <li><a href="./syllabus.html" class="nav-link" data-num="2">Syllabus</a></li>
+          <li><a href="./schedule.html" class="nav-link is-active" aria-current="page" data-num="3">Schedule</a></li>
+          <li><a href="./assignments.html" class="nav-link" data-num="4">Assignments</a></li>
+          <li><a href="./resources.html" class="nav-link" data-num="5">Resources</a></li>
+          <li><a href="./slides/index.html" class="nav-link" data-num="6">Slides</a></li>
+          <li><a href="./about.html" class="nav-link" data-num="7">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout-shell">
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <div class="page-kicker">13-Week Calendar</div>
+        <h1 class="page-title">Weekly Schedule</h1>
+        <p class="page-subtitle">What we&#x27;re doing when.</p>
+      </header>
+
+      <article class="prose">
+        <p>This schedule is subject to change. And it <strong>will</strong> change as we go down tangents and by-ways and dark alleys.</p>
+<h2 id="module-1-enshittification-or-why-does-the-web-suck-right-now">Module 1 Enshittification, or, Why Does The Web Suck Right Now?</h2>
+<p>This module will look at the web as it is in January 2026. The web is not a synonym for the internet! But it's the layer that you encounter most often, and it's changing rapidly. We'll work backwards from this current moment of change and destruction (the deployment of AI into search and writing), back to the era of user generated 'content' and why 'content' is a rhetorical move that diminishes human creativity, past the dot-com boom to the first bloom of the web in the 1990s.</p>
+<div class="table-wrap"><table><thead><tr><th>Week</th><th>Date</th><th>Topic</th><th>To Read</th></tr></thead><tbody><tr><td>Week 1</td><td>Jan 6</td><td>Introduction, course overview, why this isn't a conventional overview of the history of the internet</td><td></td></tr><tr><td>Week 1</td><td>Jan 8</td><td>What even is the web, <em>today</em>?</td><td></td></tr><tr><td>Week 2</td><td>Jan 13</td><td>How does enshittification work? Research note/précis dry-run</td><td></td></tr><tr><td>Week 2</td><td>Jan 15</td><td>Web 2.0: The Golden Age of the Web?</td><td></td></tr><tr><td>Week 3</td><td>Jan 20</td><td><strong>Your first research précis/memo</strong> You will write your precis in-class today.</td><td></td></tr><tr><td>Week 3</td><td>Jan 22</td><td>Dot Com Goes Boom</td><td></td></tr><tr><td>Week 4</td><td>Jan 27</td><td>Web 1.0, GeoCities, and Browser Wars</td><td></td></tr><tr><td>Week 4</td><td>Jan 29</td><td>Pulling it altogether. <strong>Feedback on your first research précis/memo</strong></td><td></td></tr></tbody></table></div>
+<h2 id="module-2-which-comes-first-the-technology-or-the-need-for-the-technology">Module 2 Which comes first, the technology or the need for the technology?</h2>
+<p>In this module, we'll look at the emergence of digital computing as a cold-war technology and how various networks first emerged and were inter-networked. ARPAnet was not the only contender! We'll look at how various standards emerged and the political and social contexts of their deployment.</p>
+<p>The time period explored will roughly correspond with that period of time from the 1950s to the 1980s, more or less overlapping with the Cold War.</p>
+<div class="table-wrap"><table><thead><tr><th>Week</th><th>Date</th><th>Topic</th><th>To Read</th></tr></thead><tbody><tr><td>Week 5</td><td>Feb 3</td><td>The Deeper History of Hypertext</td><td></td></tr><tr><td>Week 5</td><td>Feb 5</td><td>BBS</td><td></td></tr><tr><td>Week 6</td><td>Feb 10</td><td>MUDS</td><td></td></tr><tr><td>Week 6</td><td>Feb 12</td><td>ARPANet</td><td></td></tr></tbody></table></div>
+<p><strong> February 15th - 19 Reading Week </strong></p>
+<div class="table-wrap"><table><thead><tr><th>Week</th><th>Date</th><th>Topic</th><th>To Read</th></tr></thead><tbody><tr><td>Week 7</td><td>Feb 24</td><td><strong>Research précis/memo #2</strong></td><td></td></tr><tr><td>Week 7</td><td>Feb 26</td><td>Meanwhile, in the <em>rest</em> of the world...</td><td></td></tr></tbody></table></div>
+<h2 id="module-3-when-computers-filled-the-room">Module 3 When Computers Filled The Room</h2>
+<p>This module considers how the idea of 'information' as a thing distinct from the <em>message</em> emerged, how information became a measure of entropy and thus something that could be computed. This means we'll have to think about the telephone network(s), business tabulation machines, World War II research into ballistics, codes, and cypers.</p>
+<div class="table-wrap"><table><thead><tr><th>Week</th><th>Date</th><th>Topic</th><th>To Read</th></tr></thead><tbody><tr><td>Week 8</td><td>Mar 3</td><td>A history of information theory</td><td></td></tr><tr><td>Week 8</td><td>Mar 5</td><td>Codes & Codebreaking</td><td></td></tr><tr><td>Week 9</td><td>Mar 10</td><td>Business Machines</td><td></td></tr><tr><td>Week 9</td><td>Mar 12</td><td>Analogue computers, digital computers, Enigma, Colossus, Bletchley Park</td><td></td></tr><tr><td>Week 10</td><td>Mar 17</td><td>The Canadian Internet that Wasn't</td><td></td></tr><tr><td>Week 10</td><td>Mar 19</td><td><strong>Research précis/memo #3</strong></td><td></td></tr></tbody></table></div>
+<h2 id="module-4-lets-keep-digging-19th-century-and-earlier">Module 4 Let's keep digging: 19th Century and earlier!</h2>
+<p>A miscellany of topics and ideas I think you should know that we might only have touched on earlier.</p>
+<div class="table-wrap"><table><thead><tr><th>Week</th><th>Date</th><th>Topic</th><th>To Read</th></tr></thead><tbody><tr><td>Week 11</td><td>Mar 24</td><td>Mix & Match 1</td><td></td></tr><tr><td>Week 11</td><td>Mar 26</td><td><strong>Statutory Holiday</strong> no class</td><td></td></tr><tr><td>Week 12</td><td>Mar 31</td><td>Mix & Match 2</td><td></td></tr><tr><td>Week 12</td><td>Apr 2</td><td>The History of the Internet Bracket</td><td></td></tr><tr><td>Week 13</td><td>Apr 7</td><td><strong>Final Précis/Memo activity</strong> All personal wiki activity should be completed this week and the location emailed to Dr. Graham</td><td></td></tr><tr><td>Week 13</td><td>Apr 9</td><td>The Exit Ticket/Exam Reveal and How You Can Use Your Precis Notes to Address It</td><td></td></tr></tbody></table></div>
+<figure class="media-figure media-map"><div class="hist-map" data-lat="36.5" data-lon="-116.5" data-zoom="5" data-label="1969 ARPANET Sites" data-markers="34.0689,-118.4452,UCLA (Node 1 - Sigma 7);37.4566,-122.1748,SRI International (Node 2 - SDS 940);34.4140,-119.8489,UCSB (Node 3 - IBM 360/75);40.7649,-111.8421,Univ. of Utah (Node 4 - PDP-10)" style="height:360px;"><p class="map-fallback">Loading interactive map... <a href="https://www.openstreetmap.org/?mlat=36.5&amp;mlon=-116.5#map=5/36.5/-116.5" target="_blank" rel="noopener">Open in OpenStreetMap</a></p></div><figcaption>Geographic footprint of the December 1969 four-node ARPANET.</figcaption></figure>
+      </article>
+    </main>
+
+    <aside class="sidebar" aria-label="Course quick panel">
+      <section class="side-card"><h2>Course Quick Info</h2><dl class="meta-list"><dt>Term</dt><dd>Winter 2026</dd><dt>Meeting</dt><dd>Weds &amp; Fri 1:05-2:25</dd><dt>Location</dt><dd>Check Brightspace for room location.</dd><dt>Instructor</dt><dd>Prof. S. Graham</dd><dt>Student Hours</dt><dd>Tues 10:00-12:00, library coffeeshop.</dd></dl></section>
+      <section class="side-card"><h2>Time-Travel Mode</h2><p>Use the Eras button in the header to experience this course site through five historical interfaces.</p><div class="quick-era-pills"><button type="button" data-era-choice="plato">PLATO</button><button type="button" data-era-choice="bbs">BBS</button><button type="button" data-era-choice="web1995">1995</button><button type="button" data-era-choice="web20">Web 2.0</button><button type="button" data-era-choice="modern">Modern</button></div></section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>HIST1900a: History of the Internet &bull; Original Content cc-by <a href="https://shawngraham.github.io" target="_blank" rel="noopener">Shawn Graham</a>; created using a <a href="https://github.com/shawngraham/coursesite-generator" target="_blank" rel="noopener">bespoke python-powered static site generator</a></p>
+      <p class="era-footer-stamp" id="era-footer-stamp">Responsive HTML5 &amp; CSS Grid</p>
+    </div>
+  </footer>
+
+  <script src="./static/js/main.js" defer></script>
+</body>
+</html>

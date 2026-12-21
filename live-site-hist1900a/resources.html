@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-root="./"
+  data-era="modern"
+  data-era-key="hist1900-era"
+  data-course-code="HIST1900a"
+  data-eras-enabled="true"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Read, How to Write — HIST1900a: History of the Internet</title>
+  <meta name="description" content="An archaeological approach">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (root.getAttribute("data-eras-enabled") !== "true") return;
+      var valid = ["plato", "bbs", "web1995", "web20", "modern"];
+      var key = root.getAttribute("data-era-key") || "course-site-era";
+      var def = root.getAttribute("data-era") || "modern";
+      var params = new URLSearchParams(window.location.search);
+      var qEra = params.get("era");
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var era = valid.indexOf(qEra) !== -1 ? qEra : (valid.indexOf(saved) !== -1 ? saved : def);
+      root.setAttribute("data-era", era);
+      if (qEra && valid.indexOf(qEra) !== -1) {
+        try { localStorage.setItem(key, qEra); } catch (e) {}
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./static/css/base.css">
+  <link rel="stylesheet" href="./static/css/eras.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="era-status-strip" aria-live="polite"><span id="era-status-text">HIST1900a // Modern Web Interface</span><span class="era-shortcut-hint">Tip: Press <kbd>E</kbd> to switch eras</span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a class="site-brand" href="./index.html">HIST1900a: History of the Internet</a>
+        <p class="site-tagline">An archaeological approach</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="site-search" id="site-search" role="search"><label class="skip-link" for="site-search-input">Search course site</label><input id="site-search-input" class="search-input" type="search" placeholder="Search course... (/)" autocomplete="off" aria-label="Search course site"><div id="search-results" class="search-results" role="region" aria-live="polite" hidden></div></div>
+        <div class="era-picker" id="era-picker">
+        <button
+          type="button"
+          class="era-toggle-btn"
+          id="era-toggle-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="era-menu"
+        >
+          <span class="era-btn-label">Eras:</span>
+          <span id="era-current-name">Modern</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div class="era-menu" id="era-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-era-choice="plato">
+            <strong>PLATO IV (1972)</strong>
+            <span>Orange-on-black plasma terminal</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="bbs">
+            <strong>Dial-Up BBS (1988)</strong>
+            <span>ANSI color &amp; double-line ASCII</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web1995">
+            <strong>Early Web (ca. 1995)</strong>
+            <span>Netscape gray, Times &amp; 3D bevels</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web20">
+            <strong>Web 2.0 (2007)</strong>
+            <span>Glossy gradients, tabs &amp; BETA badge</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="modern">
+            <strong>Modern Web (2026)</strong>
+            <span>Clean academic editorial layout</span>
+          </button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a href="./index.html" class="nav-link" data-num="1">Home</a></li>
+          <li><a href="./syllabus.html" class="nav-link" data-num="2">Syllabus</a></li>
+          <li><a href="./schedule.html" class="nav-link" data-num="3">Schedule</a></li>
+          <li><a href="./assignments.html" class="nav-link" data-num="4">Assignments</a></li>
+          <li><a href="./resources.html" class="nav-link is-active" aria-current="page" data-num="5">Resources</a></li>
+          <li><a href="./slides/index.html" class="nav-link" data-num="6">Slides</a></li>
+          <li><a href="./about.html" class="nav-link" data-num="7">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout-shell">
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <div class="page-kicker">Try things my way. It&#x27;s more fun.</div>
+        <h1 class="page-title">How to Read, How to Write</h1>
+        <p class="page-subtitle">We&#x27;re building up atomic units of thought, mirroring how &#x27;knowledge&#x27; gets created online.</p>
+      </header>
+
+      <article class="prose">
+        <p>Reading like an academic article is not like 'regular' reading. You don't start at the beginning and wait for the big reveal at the end. You don't write like that either.</p>
+<h2 id="read-like-a-predator">Read Like A Predator</h2>
+<p>Read like a predator. You're after something. You return again and again with evolving needs and wants: each time your read the paper, you're after something different.</p>
+<ol><li>First time: just the abstract, maybe the intro</li><li>Second time: intro, conclusion</li><li>Third time: discussion, conclusion</li><li>Fourth time: methods</li></ol>
+<p>What you're doing is a kind of triage. You don't need AI to 'summarize' a paper because a) ChatGPT just <em>shortens</em> it, which means nuance and important materials get dropped because it was trained on things that <em>looked like</em> summaries, not things that <em>were</em> summaries  b) <strong>the flippin' author has already summarized it for you</strong>. This is what the abstract does.</p>
+<p>When we do research, we find far more than we can ever read. So we read the abstracts first to decide what to put our energy into. That's the first step in deciding what is useful, what to read, what to give care and energy to.</p>
+<aside class="admonition admonition--info" role="note"><div class="admonition-title">Process Is The Point</div><div class="admonition-body"><p>How I do things is not the only way; you will eventually develop your own style. But seeing as how this is a first year class, I want you to do it my way for now, so that you have a good basis for developing your own emerging style. The key thing is that we're focussed on <em>your process</em> rather than on <em>product</em>. This is exercise for the mind.</p></div></aside>
+<p>Once you have a body of material that you intend to read more carefully, we're on to step 2. Now you read the introduction and then jump straight to the conclusion. The introduction expands on the promise of the abstract and gives you more background on the big ticket issues the paper addresses. The conclusion functions as a kind of summary of the findings: how do these stack up against what was signalled in the intro?</p>
+<p>Again, this is triage. Having looked at the abstract, intro, and conclusion (making notes all the way, more on that in a bit), you might decide that <em>these</em> papers require deeper investigation, and <em>those</em> papers can be set aside for now. At this point, you do your third reading by diving into the 'discussion' section. This is the meat of a paper; it's where all of the caveats and interesting findings get pulled apart, contextualized, and explored. Re-reading the conclusion in the light of the discussion will clarify for you the importance of the findings and allow you to think about them in the context of other things you've read.</p>
+<p>Finally, you might find that <em>this paper, this one right here</em> is so meaningful for you, you'll read it a fourth time and dive deeply into its methods.</p>
+<h2 id="annotating-scholarly-work">Annotating Scholarly Work</h2>
+<p>As you read, you might want to annotate the work. Academic 'reading' is not a passive activity where your eyes slide over the page! And I'm not talking about highlighting things, either. Academic reading counts as <em>writing</em> (because we write in order to understand what we think: 'writing' means, 'making sense of'.) You need a system for marking up the text, for making sense of it.</p>
+<p>When you encounter digital texts, you need some sort of system to add your overlay of meaning-making. I sometimes use the <a href="https://hypothes.is" target="_blank" rel="noopener">Hypothes.is web app</a> to mark up texts. These can be public or private; perhaps set yours to private. If your annotations are marked 'public' your annotations will be visible to the rest of the world. Whatever system you use, you could try being systamtic by using tags to describe your annotation:</p>
+<pre><code class="language-tags">#important // for an important finding as a result of the research
+#question // a question that YOU have upon reading this piece of text
+#idea // an important or interesting idea raised by the author. Why is it important/interesting?
+#connection // where you make a direct connection to something else you&#x27;ve read. 
+#quote // a very pithy phrase that beautifully captures the idea</code></pre>
+<p>As you mark up the text, you could use these tags to categorize your observation. You can assign more than one tag to an annotation. Since every annotation has its own permalink, you can even provide a direct link to another observation as part of your annotation. Since Hypothesis defaults to 'public' annotations, you can see where other people around the world have marked up a text. If you encounter a marked up text, <em>pay attention to the parts no one else touches</em>. Ask yourself, 'why is no one touching this part?' That's often because there are complicated ideas there that others are afraid to explore. Reading historical scholarship is not just about understanding the content, but also figuring out how the thing you're reading is part of a broader dialogue.</p>
+<p>(<strong>nb</strong> Sometimes, Hypothes.is won't work on a page; these are usually pages with a lot of layers of user interface on them. I'll try to avoid giving you such things, but if you come across a page where Hypothes.is won't work, you can make notes on a piece of paper etc.)</p>
+<h3 id="so-ive-read-like-a-predator-ive-marked-up-a-digital-text-now-what">So I've read like a predator. I've marked up a digital text. Now what?</h3>
+<p>Periodically, in class, I will ask you to make a précis/research memo based on one of the assigned readings, from memory. These will be assessed; your best 3 out of 4 will count towards your grade. Here's how we do it.</p>
+<h2 id="a-research-memoprcis">A Research Memo/Précis</h2>
+<p>A précis is a brief, meaningful synopsis of a work; the memo part is where you try to make connections with other things you've read. We'll follow a model developed by the historian Chad Black.</p>
+<p><em>courtesy of <a href="https://chadblack.net/2023SPORT/resources/how%20to%20write%20a%20precis%20and%20memo/" target="_blank" rel="noopener">Chad Black</a>, quoted in full below with a few small friendly amendments</em></p>
+<p>The Rhetorical Précis is a formula designed to help you move beyond simple summary to a more analytical synopsis of a work. As such, the précis, in a compact form, forces you to think about both the content and method of a piece of scholarship. This is very useful in developing an historiographical understanding of the work you are reading, of the connections between works. The formula for the précis is based on a few simple sentences:</p>
+<ol><li>Sentence one gives the following information:<ul><li>name of the author, title of the work, date in parenthesis;</li><li>an intentionally chosen active verb (<strong>argues</strong>, <strong>asserts</strong>, <strong>claims</strong>, <strong>denies</strong>, <strong>refutes</strong>, <strong>proves</strong>, <strong>disproves</strong>, <strong>explains</strong>, etc.);</li><li>a that clause containing the major claim/idea (thesis) of the work.</li></ul></li><li>Sentence two gives an explanation of how the author develops and supports the major claim of the work identified in the first sentence.</li><li>Sentence three states the author’s apparent purpose, followed by an “in order to” phrase.</li></ol>
+<p>Say you read a piece by H. Marcuse called <em>One Dimensional Man</em>. Here's how the précis might look according to the formula:</p>
+<blockquote><p>In Chapter 1 of One Dimensional Man (1964), Herbert Marcuse argues that [...]. To build this argument, Marcuse [...]. Marcuse makes this argument in order to [...].</p></blockquote>
+<p>Here's an example from Daniel Nemser's <em>Infrastructures of Race: Concentration and Biopolitics in Colonial Mexico</em> (Austin: University of Texas Press, 2017):</p>
+<blockquote><p>In Infrastructures of Race (2017), Daniel Nemser argues that colonial Spanish America created modern racialization by spatializing race as an infrastructure of domination and accumulation. To build this argument, Nemser draws on Foucault's biopolitical regime and Lefebvre's production of space and territorializing of domination, and divides his analysis into four chapters that move through the colonial period through a succession of material, spatial practices: congregación (concentration), recogimiento (enclosure), seperación (segregated districts), and colección. Nemser does this in order to reorient the social construction of race away from bodily difference and to material space and domination, as a means of overcoming the naturalization of difference as a thing upon which race is projected.</p></blockquote>
+<p>Dr. Black notes that this particular précis uses a lot of scholarly jargon, but 'jargon' is just the specialized vocabularly of a particular field. It might look like 'jargon' in the pejorative sense to you or me, but for his purposes, it makes sense and builds on previous scholarhsip that he has read. Every field has its own specialized terms used to capture important ideas or complicated issues as a disciplinary short-hand. As he notes, '...When you write your own précis, they will likewise build [on] of your previous knowledge.'</p>
+<p>Does that all make sense to you? If you're uncertain, reach out to Dr. Graham or one of the TAs. You're not used to doing this, and we don't expect perfection. But we do expect you to take the initiative when things are not clicking for you.</p>
+<h3 id="the-memo-part">The Memo Part</h3>
+<p>When we take notes as academics on scholarly literature, we are building up atomic <em>units of thought</em>, little atoms of ideas that can be recombined to make more substantial structures. Or you can think of them as lego bricks where these atomic units are little pieces that eventually you combine together to make something larger. Notice that your observation - your précis - is NOT copying out an idea or the verbatim words of the original author. Rather, it's an act of thinking and contextualizing. THEN you expand it into what Black calls a 'research memo':</p>
+<blockquote><p>Following the introductory paragraph (ie, the précis), a research memo should highlight what you found significant in the reading. Identify a question or theme raised in class that the reading helps to answer or addresses. Then explain why you think this reading matters? How does it connect to the other readings of the week or previous weeks? How does it connect with work you're reading outside of class assignments, etc?</p></blockquote>
+<p>Two paragraphs. 500 words tops. You need to keep your research memos succinct and on-point. Practice writing these. Sometimes students use bullets, headings, different coloured highlighters and more to make sense when writing these; that's absolutely OK.</p>
+<p>You're building your tools for thinking. They've got to work <em>with</em> you.</p>
+<h3 id="citation-management">Citation Management</h3>
+<p>Have you heard of <a href="https://zotero.org" target="_blank" rel="noopener">Zotero</a>? This is a first year class. Most of you are in first year: Zotero will save many hours of grief and frustration. otero is software for citation management and for making notes on what your read and annotations on pdfs. <strong>If all you ever do is use it to keep track of the metadata - author, title, publisher, etc - for what you read in university</strong> then you will be further ahead than many of your peers. I am not going to police your usage of Zotero (or require some kind of assessment piece on using it) but I <strong>strongly</strong> recommend you take the time to learn how to use it. <a href="./zotero.html">Here's some help</a>.</p>
+      </article>
+    </main>
+
+    <aside class="sidebar" aria-label="Course quick panel">
+      <section class="side-card"><h2>Course Quick Info</h2><dl class="meta-list"><dt>Term</dt><dd>Winter 2026</dd><dt>Meeting</dt><dd>Weds &amp; Fri 1:05-2:25</dd><dt>Location</dt><dd>Check Brightspace for room location.</dd><dt>Instructor</dt><dd>Prof. S. Graham</dd><dt>Student Hours</dt><dd>Tues 10:00-12:00, library coffeeshop.</dd></dl></section>
+      <section class="side-card"><h2>Time-Travel Mode</h2><p>Use the Eras button in the header to experience this course site through five historical interfaces.</p><div class="quick-era-pills"><button type="button" data-era-choice="plato">PLATO</button><button type="button" data-era-choice="bbs">BBS</button><button type="button" data-era-choice="web1995">1995</button><button type="button" data-era-choice="web20">Web 2.0</button><button type="button" data-era-choice="modern">Modern</button></div></section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>HIST1900a: History of the Internet &bull; Original Content cc-by <a href="https://shawngraham.github.io" target="_blank" rel="noopener">Shawn Graham</a>; created using a <a href="https://github.com/shawngraham/coursesite-generator" target="_blank" rel="noopener">bespoke python-powered static site generator</a></p>
+      <p class="era-footer-stamp" id="era-footer-stamp">Responsive HTML5 &amp; CSS Grid</p>
+    </div>
+  </footer>
+
+  <script src="./static/js/main.js" defer></script>
+</body>
+</html>

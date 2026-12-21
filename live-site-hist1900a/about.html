@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-root="./"
+  data-era="modern"
+  data-era-key="hist1900-era"
+  data-course-code="HIST1900a"
+  data-eras-enabled="true"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instructor &amp; Colophon — HIST1900a: History of the Internet</title>
+  <meta name="description" content="An archaeological approach">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (root.getAttribute("data-eras-enabled") !== "true") return;
+      var valid = ["plato", "bbs", "web1995", "web20", "modern"];
+      var key = root.getAttribute("data-era-key") || "course-site-era";
+      var def = root.getAttribute("data-era") || "modern";
+      var params = new URLSearchParams(window.location.search);
+      var qEra = params.get("era");
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var era = valid.indexOf(qEra) !== -1 ? qEra : (valid.indexOf(saved) !== -1 ? saved : def);
+      root.setAttribute("data-era", era);
+      if (qEra && valid.indexOf(qEra) !== -1) {
+        try { localStorage.setItem(key, qEra); } catch (e) {}
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./static/css/base.css">
+  <link rel="stylesheet" href="./static/css/eras.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="era-status-strip" aria-live="polite"><span id="era-status-text">HIST1900a // Modern Web Interface</span><span class="era-shortcut-hint">Tip: Press <kbd>E</kbd> to switch eras</span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a class="site-brand" href="./index.html">HIST1900a: History of the Internet</a>
+        <p class="site-tagline">An archaeological approach</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="site-search" id="site-search" role="search"><label class="skip-link" for="site-search-input">Search course site</label><input id="site-search-input" class="search-input" type="search" placeholder="Search course... (/)" autocomplete="off" aria-label="Search course site"><div id="search-results" class="search-results" role="region" aria-live="polite" hidden></div></div>
+        <div class="era-picker" id="era-picker">
+        <button
+          type="button"
+          class="era-toggle-btn"
+          id="era-toggle-btn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="era-menu"
+        >
+          <span class="era-btn-label">Eras:</span>
+          <span id="era-current-name">Modern</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div class="era-menu" id="era-menu" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-era-choice="plato">
+            <strong>PLATO IV (1972)</strong>
+            <span>Orange-on-black plasma terminal</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="bbs">
+            <strong>Dial-Up BBS (1988)</strong>
+            <span>ANSI color &amp; double-line ASCII</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web1995">
+            <strong>Early Web (ca. 1995)</strong>
+            <span>Netscape gray, Times &amp; 3D bevels</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="web20">
+            <strong>Web 2.0 (2007)</strong>
+            <span>Glossy gradients, tabs &amp; BETA badge</span>
+          </button>
+          <button type="button" role="menuitemradio" data-era-choice="modern">
+            <strong>Modern Web (2026)</strong>
+            <span>Clean academic editorial layout</span>
+          </button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a href="./index.html" class="nav-link" data-num="1">Home</a></li>
+          <li><a href="./syllabus.html" class="nav-link" data-num="2">Syllabus</a></li>
+          <li><a href="./schedule.html" class="nav-link" data-num="3">Schedule</a></li>
+          <li><a href="./assignments.html" class="nav-link" data-num="4">Assignments</a></li>
+          <li><a href="./resources.html" class="nav-link" data-num="5">Resources</a></li>
+          <li><a href="./slides/index.html" class="nav-link" data-num="6">Slides</a></li>
+          <li><a href="./about.html" class="nav-link is-active" aria-current="page" data-num="7">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout-shell">
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <div class="page-kicker">HIST1900a • Course Info</div>
+        <h1 class="page-title">Instructor &amp; Colophon</h1>
+        <p class="page-subtitle">Office hours, contact details, and how this site is built.</p>
+      </header>
+
+      <article class="prose">
+        <h2 id="instructor-information">Instructor Information</h2>
+<ul><li><strong>Course:</strong> HIST1900a: History of the Internet (Winter 2026)</li><li><strong>Department:</strong> Department of History</li><li><strong>Instructor:</strong> Prof. S. Graham</li><li><strong>Office Hours:</strong> By appointment (PA 406; XLab PA435-439)</li><li><strong>Email:</strong> <a href="mailto:shawn.graham@carleton.ca">shawn.graham@carleton.ca</a></li></ul>
+<p>shawn dot graham at carleton dot ca</p>
+<p>If you wish to email me, be warned that I get <em>a lot</em> of email, and have several filters in place in self-defense. To defeat my filters, please observe the following style:</p>
+<ul><li>subject line: <strong>course code & concise description of the nature of your note</strong></li><li>salutation: 'Dear Dr Graham' or 'Dear Prof. Graham'. Do not use my first name unless I invite you to do so (this is about how-to-be-professional).</li><li>message: 'I'm writing about' module, exercise, reading, issue, other.<ul><li>with regard to code problems (ie, when you go to build your personal wiki), include screenshots, the full text of error messages, the thing you were trying to do, the expected outcome, the actual outcome. Give me sufficient detail that I can help you troubleshoot.</li><li>also, <strong>if something code related doesn't work within 30 minutes, it doesn't matter how long you fight with it</strong>. I don't want to hear that you struggled with something for 3 hours. The best thing you can do, after 30 minutes, is close the computer, walk away, come back later fresh. <strong>Then</strong> if it doesn't come together, write to me, write to a friend, show the problem to someone on the street, whatever.</li></ul></li></ul>
+<p>It's ok to ask for help. I'm just asking you to help me help you more easily.</p>
+<p>Right? I'm an actual human trained to help other humans who wants to help. Amazing!</p>
+<p><img src="https://imgs.xkcd.com/comics/first_internet_interaction.png" alt="" loading="lazy"></p>
+<h2 id="a-syllabus-is-not-a-contract">A syllabus is not a contract</h2>
+<p>According to section 2 of FASS Undergraduate Teaching Regulations and Procedures, this course outline constitutes a contract between you the student, and me, the professor. However, the word ‘syllabus’ (aka, the course outline), it seems is based on a misreading of a misprint of the Greek word ‘sittybis’, meaning a table of contents. A table of contents is not a contract. Nevertheless, let us have a contract thus:</p>
+<blockquote><p>I, Professor Graham, agree to undertake to the best of my abilities, the task of challenging, guiding, and fostering in you, a deeper appreciation, awareness, and understanding for the ideas discussed in this class.  You, for your part, agree to undertake the necessary intellectual work to meet me halfway, bringing your best abilities to bear, endeavouring to be receptive and prepared for all course-related activities. Together, we agree to create a community of learning and practice, such that true learning may occur.</p></blockquote>
+<aside class="admonition admonition--success" role="note"><div class="admonition-title">Read the damned thing</div><div class="admonition-body"><p>The most successful students are the ones who have actually <em>read</em> the syllabus, and who have asked questions about it.</p></div></aside>
+<p>Email me with your agreement once you've encountered this part of the site.</p>
+<h2 id="site-colophon">Site Colophon</h2>
+<p>This course website is generated from Markdown and <code>config.json</code> via <code>build.py</code> and served on GitHub Pages.</p>
+      </article>
+    </main>
+
+    <aside class="sidebar" aria-label="Course quick panel">
+      <section class="side-card"><h2>Course Quick Info</h2><dl class="meta-list"><dt>Term</dt><dd>Winter 2026</dd><dt>Meeting</dt><dd>Weds &amp; Fri 1:05-2:25</dd><dt>Location</dt><dd>Check Brightspace for room location.</dd><dt>Instructor</dt><dd>Prof. S. Graham</dd><dt>Student Hours</dt><dd>Tues 10:00-12:00, library coffeeshop.</dd></dl></section>
+      <section class="side-card"><h2>Time-Travel Mode</h2><p>Use the Eras button in the header to experience this course site through five historical interfaces.</p><div class="quick-era-pills"><button type="button" data-era-choice="plato">PLATO</button><button type="button" data-era-choice="bbs">BBS</button><button type="button" data-era-choice="web1995">1995</button><button type="button" data-era-choice="web20">Web 2.0</button><button type="button" data-era-choice="modern">Modern</button></div></section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>HIST1900a: History of the Internet &bull; Original Content cc-by <a href="https://shawngraham.github.io" target="_blank" rel="noopener">Shawn Graham</a>; created using a <a href="https://github.com/shawngraham/coursesite-generator" target="_blank" rel="noopener">bespoke python-powered static site generator</a></p>
+      <p class="era-footer-stamp" id="era-footer-stamp">Responsive HTML5 &amp; CSS Grid</p>
+    </div>
+  </footer>
+
+  <script src="./static/js/main.js" defer></script>
+</body>
+</html>

@@ -4,6 +4,7 @@ Static site generator for course websites.
 Reads course metadata from config.json (or --config <file>):
 - Transforms content/**/*.md into docs/**/*.html
 - Transforms slides/**/*.md into reveal.js decks in docs/slides/**/*.html
+- Parses a .bib file, generates docs/bibliography.html, and links Markdown citations
 - Auto-generates docs/slides/index.html and docs/search-index.json
 - Copies static/ into docs/static/
 Uses only Python's standard library.
@@ -31,8 +32,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "instructor": {
         "name": "Instructor Name",
         "email": "instructor@example.edu",
-        "office_hours": "By appointment",
-        "office_location": "TBD",
+        "office_hours": "Library Coffee Shop, Tuesdays 10-12 most weeks",
+        "office_location": "but my actual office is PA 406; XLab PA 435-439",
     },
     "quick_info_title": "Course Quick Info",
     "quick_info": [
@@ -54,9 +55,25 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "index_subtitle": "Interactive reveal.js decks compiled from slides/*.md.",
         "default_theme": "night",
     },
+    "bibliography": {
+        "enabled": True,
+        "bib_file": "references.bib",
+        "page_title": "Bibliography",
+        "nav_title": "Bibliography",
+        "nav_order": 6,
+        "section": "References",
+        "subtitle": "Course readings and primary sources cited across pages.",
+    },
     "search": {
         "enabled": True,
         "placeholder": "Search course... (/)",
+    },
+    "toc": {
+        "enabled": True,
+        "title": "On This Page",
+        "min_headings": 2,
+        "min_level": 2,
+        "max_level": 3,
     },
     "footer_text": "Built with `build.py` &bull; Served on GitHub Pages",
     "paths": {
@@ -80,6 +97,20 @@ ADMONITION_ALIASES = {
     "abstract": "info",
     "summary": "info",
 }
+
+LIST_ITEM_RE = re.compile(r"^([ \t]*)([-*]|\d+\.)[ \t]+(.*)$")
+
+LATEX_REPLACEMENTS = (
+    (r'\{\\"a\}|\\\"a', "ä"), (r'\{\\"o\}|\\\"o', "ö"), (r'\{\\"u\}|\\\"u', "ü"),
+    (r'\{\\"A\}|\\\"A', "Ä"), (r'\{\\"O\}|\\\"O', "Ö"), (r'\{\\"U\}|\\\"U', "Ü"),
+    (r"\{\\'a\}|\\'a", "á"), (r"\{\\'e\}|\\'e", "é"), (r"\{\\'i\}|\\'i", "í"),
+    (r"\{\\'o\}|\\'o", "ó"), (r"\{\\'u\}|\\'u", "ú"), (r"\{\\'E\}|\\'E", "É"),
+    (r"\{\\`a\}|\\`a", "à"), (r"\{\\`e\}|\\`e", "è"),
+    (r"\{\\\^o\}|\\\^o", "ô"), (r"\{\\~n\}|\\~n", "ñ"),
+    (r"\{\\c\{c\}\}|\\c\{c\}", "ç"), (r"\{\\ss\}|\\ss\b", "ß"),
+    (r"\\&", "&"), (r"\\%", "%"), (r"\\\$", "$"),
+    (r"---", "—"), (r"--", "–"), (r"~", " "),
+)
 
 
 def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -134,6 +165,445 @@ def expand_config_tokens(text: str, config: dict[str, Any]) -> str:
         return val if val is not None else m.group(0)
 
     return re.sub(r"\{\{config\.([A-Za-z0-9_.-]+)\}\}", _repl, text)
+
+
+# ---------------------------------------------------------------------------
+# BibTeX / Better BibTeX Parser & Citation Linker
+# ---------------------------------------------------------------------------
+
+def clean_bibtex_text(val: str) -> str:
+    txt = val.strip()
+    for pat, repl in LATEX_REPLACEMENTS:
+        txt = re.sub(pat, repl, txt)
+    txt = re.sub(r"\\(?:emph|textit|textbf|textsc|url)\{([^{}]*)\}", r"\1", txt)
+    txt = re.sub(r"[{}]", "", txt)
+    return re.sub(r"\s+", " ", txt).strip()
+
+
+def split_top_level_and(raw_authors: str) -> list[str]:
+    parts: list[str] = []
+    depth = 0
+    buf: list[str] = []
+    i = 0
+    low = raw_authors.lower()
+    while i < len(raw_authors):
+        ch = raw_authors[i]
+        if ch == "{":
+            depth += 1
+            buf.append(ch)
+            i += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+            i += 1
+        elif depth == 0 and re.match(r"\s+and\s+", low[i:]):
+            m = re.match(r"\s+and\s+", low[i:])
+            assert m is not None
+            parts.append("".join(buf).strip())
+            buf = []
+            i += len(m.group(0))
+        else:
+            buf.append(ch)
+            i += 1
+    if buf:
+        parts.append("".join(buf).strip())
+    return [p for p in parts if p]
+
+
+def parse_authors(raw_authors: str) -> list[dict[str, str]]:
+    parsed: list[dict[str, str]] = []
+    for raw in split_top_level_and(raw_authors):
+        stripped = raw.strip()
+        if stripped.startswith("{") and stripped.endswith("}"):
+            corp = clean_bibtex_text(stripped)
+            parsed.append({"last": corp, "display": corp})
+        elif "," in stripped:
+            last_raw, first_raw = stripped.split(",", 1)
+            last = clean_bibtex_text(last_raw)
+            first = clean_bibtex_text(first_raw)
+            parsed.append({
+                "last": last,
+                "display": f"{last}, {first}" if first else last,
+            })
+        else:
+            clean = clean_bibtex_text(stripped)
+            words = clean.split()
+            last = words[-1] if words else clean
+            parsed.append({"last": last, "display": clean})
+    return parsed
+
+
+def bib_anchor(key: str) -> str:
+    return "bib-" + re.sub(r"[^A-Za-z0-9_.-]", "-", key)
+
+
+def format_cite_short(entry: dict[str, Any]) -> str:
+    authors = entry["authors"]
+    if not authors:
+        label = entry["key"]
+    elif len(authors) == 1:
+        label = authors[0]["last"]
+    elif len(authors) == 2:
+        label = f"{authors[0]['last']} & {authors[1]['last']}"
+    else:
+        label = f"{authors[0]['last']} et al."
+    return f"{label}, {entry['year']}" if entry["year"] else label
+
+
+def format_cite_narrative(entry: dict[str, Any]) -> str:
+    authors = entry["authors"]
+    if not authors:
+        label = entry["key"]
+    elif len(authors) == 1:
+        label = authors[0]["last"]
+    elif len(authors) == 2:
+        label = f"{authors[0]['last']} and {authors[1]['last']}"
+    else:
+        label = f"{authors[0]['last']} et al."
+    return f"{label} ({entry['year']})" if entry["year"] else label
+
+
+def _read_braced(text: str, pos: int) -> tuple[str, int]:
+    depth = 0
+    start = pos + 1
+    i = pos
+    while i < len(text):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start:i], i + 1
+        i += 1
+    return text[start:], len(text)
+
+
+def _read_quoted(text: str, pos: int) -> tuple[str, int]:
+    depth = 0
+    i = pos + 1
+    start = i
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\" and i + 1 < len(text):
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        elif ch == '"' and depth == 0:
+            return text[start:i], i + 1
+        i += 1
+    return text[start:], len(text)
+
+
+def _parse_bib_fields(body: str, strings: dict[str, str]) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    i = 0
+    n = len(body)
+    while i < n:
+        while i < n and body[i] in " \t\r\n,":
+            i += 1
+        if i >= n:
+            break
+        m = re.match(r"([A-Za-z0-9_:-]+)\s*=\s*", body[i:])
+        if not m:
+            break
+        field_name = m.group(1).lower()
+        i += m.end()
+
+        val_parts: list[str] = []
+        while i < n:
+            while i < n and body[i] in " \t\r\n":
+                i += 1
+            if i >= n:
+                break
+            if body[i] == "{":
+                part, i = _read_braced(body, i)
+                val_parts.append(part)
+            elif body[i] == '"':
+                part, i = _read_quoted(body, i)
+                val_parts.append(part)
+            else:
+                tm = re.match(r"([A-Za-z0-9_.:-]+)", body[i:])
+                if tm:
+                    tok = tm.group(1)
+                    val_parts.append(strings.get(tok.lower(), tok))
+                    i += tm.end()
+                else:
+                    break
+            while i < n and body[i] in " \t\r\n":
+                i += 1
+            if i < n and body[i] == "#":
+                i += 1
+                continue
+            break
+        fields[field_name] = "".join(val_parts)
+    return fields
+
+
+def load_bibliography(bib_path: Path | None) -> dict[str, dict[str, Any]]:
+    if not bib_path or not bib_path.exists():
+        return {}
+
+    text = bib_path.read_text(encoding="utf-8-sig")
+    strings: dict[str, str] = {}
+    entries: dict[str, dict[str, Any]] = {}
+
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i] == "%":
+            nl = text.find("\n", i)
+            i = n if nl == -1 else nl + 1
+            continue
+        if text[i] != "@":
+            i += 1
+            continue
+
+        tm = re.match(r"@([A-Za-z]+)\s*([{(])", text[i:])
+        if not tm:
+            i += 1
+            continue
+
+        entry_type = tm.group(1).lower()
+        open_ch = tm.group(2)
+        close_ch = "}" if open_ch == "{" else ")"
+        start_pos = i + tm.end()
+
+        depth = 1
+        j = start_pos
+        in_quotes = False
+        while j < n and depth > 0:
+            ch = text[j]
+            if ch == "\\" and j + 1 < n:
+                j += 2
+                continue
+            if ch == '"' and open_ch == "{":
+                in_quotes = not in_quotes
+            elif not in_quotes:
+                if ch == open_ch:
+                    depth += 1
+                elif ch == close_ch:
+                    depth -= 1
+            j += 1
+
+        inner = text[start_pos : j - 1]
+        i = j
+
+        if entry_type in ("comment", "preamble"):
+            continue
+        if entry_type == "string":
+            for k, v in _parse_bib_fields(inner, strings).items():
+                strings[k] = v
+            continue
+        if "," not in inner:
+            continue
+
+        citekey, rest = inner.split(",", 1)
+        citekey = citekey.strip()
+        if not citekey:
+            continue
+
+        fields = _parse_bib_fields(rest, strings)
+        raw_authors = fields.get("author") or fields.get("editor") or ""
+        authors = parse_authors(raw_authors) if raw_authors else []
+
+        raw_year = fields.get("year") or fields.get("date") or ""
+        ym = re.search(r"\b(\d{4})\b", raw_year)
+        year = ym.group(1) if ym else clean_bibtex_text(raw_year)
+
+        title = clean_bibtex_text(fields.get("title") or citekey)
+        container = clean_bibtex_text(fields.get("journaltitle") or fields.get("journal") or fields.get("booktitle") or "")
+        publisher = clean_bibtex_text(fields.get("publisher") or fields.get("institution") or fields.get("school") or "")
+
+        entries[citekey] = {
+            "key": citekey,
+            "anchor": bib_anchor(citekey),
+            "type": entry_type,
+            "authors": authors,
+            "is_editor": not fields.get("author") and bool(fields.get("editor")),
+            "year": year,
+            "title": title,
+            "container": container,
+            "publisher": publisher,
+            "volume": clean_bibtex_text(fields.get("volume", "")),
+            "number": clean_bibtex_text(fields.get("number", "")),
+            "pages": clean_bibtex_text(fields.get("pages", "")),
+            "doi": fields.get("doi", "").strip(),
+            "url": fields.get("url", "").strip(),
+            "sort_key": (
+                authors[0]["last"].lower() if authors else citekey.lower(),
+                year or "9999",
+                title.lower(),
+            ),
+        }
+
+    return entries
+
+
+def render_bibliography_html(
+    bib_entries: dict[str, dict[str, Any]],
+    cited_by: dict[str, list[dict[str, str]]],
+) -> str:
+    if not bib_entries:
+        return "<p>No bibliography entries found.</p>"
+
+    sorted_entries = sorted(bib_entries.values(), key=lambda e: e["sort_key"])
+    items_html: list[str] = []
+
+    for entry in sorted_entries:
+        key = entry["key"]
+        anchor = entry["anchor"]
+
+        author_names = [a["display"] for a in entry["authors"]]
+        if not author_names:
+            author_str = ""
+        elif len(author_names) == 1:
+            author_str = author_names[0]
+        elif len(author_names) == 2:
+            author_str = f"{author_names[0]} and {author_names[1]}"
+        else:
+            author_str = f"{', '.join(author_names[:-1])}, and {author_names[-1]}"
+        if author_str and entry["is_editor"]:
+            ed_label = "Eds." if len(author_names) > 1 else "Ed."
+            author_str = f"{author_str} ({ed_label})"
+
+        parts: list[str] = []
+        if author_str:
+            parts.append(f"{html.escape(author_str)}.")
+        if entry["year"]:
+            parts.append(f"({html.escape(entry['year'])}).")
+
+        if entry["type"] in ("article", "incollection", "inproceedings") and entry["container"]:
+            parts.append(f"&ldquo;{html.escape(entry['title'])}.&rdquo;")
+            cont = f"<em>{html.escape(entry['container'])}</em>"
+            vol_parts: list[str] = []
+            if entry["volume"]:
+                v = html.escape(entry["volume"])
+                if entry["number"]:
+                    v += f"({html.escape(entry['number'])})"
+                vol_parts.append(v)
+            if entry["pages"]:
+                vol_parts.append(f"pp. {html.escape(entry['pages'])}")
+            if vol_parts:
+                cont += f", {', '.join(vol_parts)}"
+            parts.append(f"{cont}.")
+        else:
+            parts.append(f"<em>{html.escape(entry['title'])}.</em>")
+
+        if entry["publisher"]:
+            parts.append(f"{html.escape(entry['publisher'])}.")
+
+        links: list[str] = []
+        if entry["doi"]:
+            doi_url = entry["doi"] if entry["doi"].startswith("http") else f"https://doi.org/{entry['doi']}"
+            links.append(f'<a href="{html.escape(doi_url)}" target="_blank" rel="noopener">DOI</a>')
+        elif entry["url"]:
+            links.append(f'<a href="{html.escape(entry["url"])}" target="_blank" rel="noopener">Link</a>')
+
+        cites = cited_by.get(key, [])
+        cited_html = ""
+        if cites:
+            cite_links = ", ".join(
+                f'<a href="{html.escape(c["url"])}">{html.escape(c["title"])}</a>'
+                for c in cites
+            )
+            cited_html = f'<span class="bib-cited-on">Cited on: {cite_links}</span>'
+
+        meta_bits = [f'<a class="bib-key-anchor" href="#{html.escape(anchor)}"><code>@{html.escape(key)}</code></a>']
+        meta_bits.extend(links)
+        if cited_html:
+            meta_bits.append(cited_html)
+
+        items_html.append(
+            f'<li class="bib-entry" id="{html.escape(anchor)}">'
+            f'<div class="bib-citation">{" ".join(parts)}</div>'
+            f'<div class="bib-meta">{" &bull; ".join(meta_bits)}</div>'
+            f"</li>"
+        )
+
+    return f'<ol class="bib-list">{"".join(items_html)}</ol>'
+
+
+def apply_citations(
+    text: str,
+    root_prefix: str,
+    bib_ctx: dict[str, Any] | None,
+    protect_fn: Any = None,
+) -> str:
+    if not bib_ctx or not bib_ctx.get("entries"):
+        return text
+
+    entries = bib_ctx["entries"]
+    bib_url = bib_ctx["bib_url"]
+    cited_by = bib_ctx["cited_by"]
+    source_page = bib_ctx.get("source_page")
+
+    def _wrap(raw_html: str) -> str:
+        return protect_fn(raw_html) if protect_fn else raw_html
+
+    def _record_cite(key: str) -> None:
+        if not source_page:
+            return
+        bucket = cited_by.setdefault(key, [])
+        if not any(p["url"] == source_page["url"] for p in bucket):
+            bucket.append(source_page)
+
+    def _bracket_cite_repl(m: re.Match[str]) -> str:
+        raw_inner = m.group(1)
+        segments = raw_inner.split(";")
+        matched_any = False
+        rendered_segs: list[str] = []
+
+        for seg in segments:
+            sm = re.match(r"^(.*?)@([A-Za-z0-9_][A-Za-z0-9_.:+-]*)(.*)$", seg)
+            if not sm:
+                rendered_segs.append(seg.strip())
+                continue
+            prefix, raw_key, suffix = sm.group(1), sm.group(2), sm.group(3)
+            key = raw_key
+            while key and key not in entries and key[-1] in ".,:;":
+                suffix = key[-1] + suffix
+                key = key[:-1]
+            if key not in entries:
+                rendered_segs.append(seg.strip())
+                continue
+            matched_any = True
+            _record_cite(key)
+            entry = entries[key]
+            href = f"{root_prefix}{bib_url}#{entry['anchor']}"
+            open_a = _wrap(f'<a class="cite-link" href="{html.escape(href)}">')
+            close_a = _wrap("</a>")
+            label = html.escape(format_cite_short(entry))
+            rendered_segs.append(f"{prefix.lstrip()}{open_a}{label}{close_a}{suffix.rstrip()}")
+
+        if not matched_any:
+            return m.group(0)
+        open_span = _wrap('<span class="citation">(')
+        close_span = _wrap(")</span>")
+        return f"{open_span}{'; '.join(rendered_segs)}{close_span}"
+
+    text = re.sub(r"\[([^\[\]]*@[A-Za-z0-9_][A-Za-z0-9_.:+-]*[^\[\]]*)\]", _bracket_cite_repl, text)
+
+    def _narrative_cite_repl(m: re.Match[str]) -> str:
+        raw_key = m.group(1)
+        trailing = ""
+        key = raw_key
+        while key and key not in entries and key[-1] in ".,:;":
+            trailing = key[-1] + trailing
+            key = key[:-1]
+        if key not in entries:
+            return m.group(0)
+        _record_cite(key)
+        entry = entries[key]
+        href = f"{root_prefix}{bib_url}#{entry['anchor']}"
+        open_a = _wrap(f'<a class="cite-link cite-narrative" href="{html.escape(href)}">')
+        close_a = _wrap("</a>")
+        label = html.escape(format_cite_narrative(entry))
+        return f"{open_a}{label}{close_a}{trailing}"
+
+    return re.sub(r"(?<![A-Za-z0-9_@])@([A-Za-z0-9_][A-Za-z0-9_.:+-]*)", _narrative_cite_repl, text)
 
 
 # ---------------------------------------------------------------------------
@@ -338,6 +808,68 @@ def slugify(text: str) -> str:
     return re.sub(r"[\s-]+", "-", clean) or "section"
 
 
+def finalize_headings(
+    html_text: str,
+    *,
+    min_level: int = 2,
+    max_level: int = 3,
+) -> tuple[str, list[dict[str, Any]]]:
+    used_ids: dict[str, int] = {}
+    toc_items: list[dict[str, Any]] = []
+
+    def _repl(m: re.Match[str]) -> str:
+        lvl = int(m.group(1))
+        inner_html = m.group(2)
+        plain = html.unescape(re.sub(r"<[^>]+>", "", inner_html)).strip()
+        base_id = slugify(plain)
+        count = used_ids.get(base_id, 0) + 1
+        used_ids[base_id] = count
+        hid = base_id if count == 1 else f"{base_id}-{count}"
+
+        if min_level <= lvl <= max_level and plain:
+            toc_items.append({"level": lvl, "id": hid, "text": plain})
+
+        return f'<h{lvl} id="{hid}">{inner_html}</h{lvl}>'
+
+    updated = re.sub(
+        r'<h([1-6])(?:\s+id="[^"]*")?>(.*?)</h\1>',
+        _repl,
+        html_text,
+        flags=re.DOTALL,
+    )
+    return updated, toc_items
+
+
+def render_toc_html(
+    toc_items: list[dict[str, Any]],
+    config: dict[str, Any],
+    *,
+    enabled_on_page: bool = True,
+) -> str:
+    toc_cfg = config.get("toc", {})
+    if not enabled_on_page or not toc_cfg.get("enabled", True):
+        return ""
+    min_headings = int(toc_cfg.get("min_headings", 2))
+    if len(toc_items) < min_headings:
+        return ""
+
+    title = html.escape(str(toc_cfg.get("title", "On This Page")))
+    links = "".join(
+        f'<li class="toc-item toc-level-{item["level"]}">'
+        f'<a class="toc-link" href="#{html.escape(item["id"])}">{html.escape(item["text"])}</a>'
+        f"</li>"
+        for item in toc_items
+    )
+    return (
+        f'<section class="side-card side-card--toc">'
+        f"<h2>{title}</h2>"
+        f'<nav class="toc-nav" aria-label="Table of contents">'
+        f'<ul class="toc-list">{links}</ul>'
+        f"</nav>"
+        f"</section>"
+    )
+
+
 def html_to_search_text(raw_html: str) -> str:
     cleaned = re.sub(r"<(script|style|svg)\b[^>]*>.*?</\1>", " ", raw_html, flags=re.DOTALL | re.IGNORECASE)
     cleaned = re.sub(r"<[^>]+>", " ", cleaned)
@@ -345,7 +877,12 @@ def html_to_search_text(raw_html: str) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
-def format_inline(text: str, root_prefix: str, placeholders: dict[str, str]) -> str:
+def format_inline(
+    text: str,
+    root_prefix: str,
+    placeholders: dict[str, str],
+    bib_ctx: dict[str, Any] | None = None,
+) -> str:
     def _code_repl(m: re.Match[str]) -> str:
         key = f"@@CODE:{len(placeholders)}@@"
         placeholders[key] = f"<code>{html.escape(m.group(1))}</code>"
@@ -374,6 +911,7 @@ def format_inline(text: str, root_prefix: str, placeholders: dict[str, str]) -> 
         return f"{open_tag}{label}{close_tag}"
 
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_repl, text)
+    text = apply_citations(text, root_prefix, bib_ctx, protect_fn=_tag_protect)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"__([^_]+)__", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", text)
@@ -381,15 +919,18 @@ def format_inline(text: str, root_prefix: str, placeholders: dict[str, str]) -> 
     return text
 
 
-def render_inline_markdown(text: str, root_prefix: str, config: dict[str, Any]) -> str:
+def render_inline_markdown(
+    text: str,
+    root_prefix: str,
+    config: dict[str, Any],
+    bib_ctx: dict[str, Any] | None = None,
+) -> str:
     placeholders: dict[str, str] = {}
     expanded = expand_config_tokens(text, config)
-    rendered = format_inline(expanded, root_prefix, placeholders)
+    rendered = format_inline(expanded, root_prefix, placeholders, bib_ctx=bib_ctx)
     for key, val in reversed(list(placeholders.items())):
         rendered = rendered.replace(key, val)
     return rendered
-
-LIST_ITEM_RE = re.compile(r"^([ \t]*)([-*]|\d+\.)[ \t]+(.*)$")
 
 
 def _line_indent(line: str) -> int:
@@ -403,6 +944,7 @@ def _parse_list(
     root_prefix: str,
     placeholders: dict[str, str],
     is_block_start: Any,
+    bib_ctx: dict[str, Any] | None = None,
 ) -> tuple[str, int]:
     first_m = LIST_ITEM_RE.match(lines[start_idx])
     assert first_m is not None
@@ -419,7 +961,6 @@ def _parse_list(
     i = start_idx
 
     while i < len(lines):
-        # Skip blank lines between items of this same list
         j = i
         while j < len(lines) and not lines[j].strip():
             j += 1
@@ -454,7 +995,7 @@ def _parse_list(
                     break
                 if _line_indent(lines[k]) >= base_indent + 2 and not is_block_start(lines[k]):
                     if text_buf:
-                        li_parts.append(f"<p>{format_inline(' '.join(text_buf), root_prefix, placeholders)}</p>")
+                        li_parts.append(f"<p>{format_inline(' '.join(text_buf), root_prefix, placeholders, bib_ctx=bib_ctx)}</p>")
                         text_buf = []
                     i = k
                     continue
@@ -465,10 +1006,10 @@ def _parse_list(
                 n_indent = len(nm.group(1).replace("\t", "    "))
                 if n_indent > base_indent:
                     if text_buf:
-                        inline_txt = format_inline(" ".join(text_buf), root_prefix, placeholders)
+                        inline_txt = format_inline(" ".join(text_buf), root_prefix, placeholders, bib_ctx=bib_ctx)
                         li_parts.append(f"<p>{inline_txt}</p>" if li_parts else inline_txt)
                         text_buf = []
-                    sub_html, i = _parse_list(lines, i, root_prefix, placeholders, is_block_start)
+                    sub_html, i = _parse_list(lines, i, root_prefix, placeholders, is_block_start, bib_ctx=bib_ctx)
                     li_parts.append(sub_html)
                     continue
                 break
@@ -480,18 +1021,20 @@ def _parse_list(
             i += 1
 
         if text_buf:
-            inline_txt = format_inline(" ".join(text_buf), root_prefix, placeholders)
+            inline_txt = format_inline(" ".join(text_buf), root_prefix, placeholders, bib_ctx=bib_ctx)
             li_parts.append(f"<p>{inline_txt}</p>" if li_parts else inline_txt)
 
         items_html.append(f"<li>{''.join(li_parts)}</li>")
 
     return f"<{base_type}{start_attr}>{''.join(items_html)}</{base_type}>", i
 
+
 def _parse_blocks(
     text: str,
     root_prefix: str,
     placeholders: dict[str, str],
     block_placeholders: dict[str, str],
+    bib_ctx: dict[str, Any] | None = None,
 ) -> str:
     lines = text.splitlines()
     out: list[str] = []
@@ -536,7 +1079,7 @@ def _parse_blocks(
         h_match = re.match(r"^(#{1,6})\s+(.*)$", stripped)
         if h_match:
             lvl = len(h_match.group(1))
-            inner = format_inline(h_match.group(2).strip(), root_prefix, placeholders)
+            inner = format_inline(h_match.group(2).strip(), root_prefix, placeholders, bib_ctx=bib_ctx)
             hid = slugify(inner)
             out.append(f'<h{lvl} id="{hid}">{inner}</h{lvl}>')
             i += 1
@@ -552,7 +1095,7 @@ def _parse_blocks(
             while i < len(lines) and lines[i].strip().startswith(">"):
                 bq_lines.append(re.sub(r"^>\s?", "", lines[i].strip()))
                 i += 1
-            inner = format_inline(" ".join(bq_lines), root_prefix, placeholders)
+            inner = format_inline(" ".join(bq_lines), root_prefix, placeholders, bib_ctx=bib_ctx)
             out.append(f"<blockquote><p>{inner}</p></blockquote>")
             continue
 
@@ -567,16 +1110,22 @@ def _parse_blocks(
             while i < len(lines) and lines[i].strip().startswith("|"):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
-            th_html = "".join(f"<th>{format_inline(h, root_prefix, placeholders)}</th>" for h in headers)
+            th_html = "".join(
+                f"<th>{format_inline(h, root_prefix, placeholders, bib_ctx=bib_ctx)}</th>"
+                for h in headers
+            )
             body_html = ""
             for row in rows:
-                tds = "".join(f"<td>{format_inline(c, root_prefix, placeholders)}</td>" for c in row)
+                tds = "".join(
+                    f"<td>{format_inline(c, root_prefix, placeholders, bib_ctx=bib_ctx)}</td>"
+                    for c in row
+                )
                 body_html += f"<tr>{tds}</tr>"
             out.append(f'<div class="table-wrap"><table><thead><tr>{th_html}</tr></thead><tbody>{body_html}</tbody></table></div>')
             continue
 
         if LIST_ITEM_RE.match(line):
-            list_html, i = _parse_list(lines, i, root_prefix, placeholders, is_block_start)
+            list_html, i = _parse_list(lines, i, root_prefix, placeholders, is_block_start, bib_ctx=bib_ctx)
             out.append(list_html)
             continue
 
@@ -585,13 +1134,18 @@ def _parse_blocks(
         while i < len(lines) and not is_block_start(lines[i]):
             p_lines.append(lines[i].strip())
             i += 1
-        p_html = format_inline(" ".join(p_lines), root_prefix, placeholders)
+        p_html = format_inline(" ".join(p_lines), root_prefix, placeholders, bib_ctx=bib_ctx)
         out.append(f"<p>{p_html}</p>")
 
     return "\n".join(out)
 
 
-def render_markdown(md_text: str, root_prefix: str, config: dict[str, Any]) -> tuple[str, dict[str, bool]]:
+def render_markdown(
+    md_text: str,
+    root_prefix: str,
+    config: dict[str, Any],
+    bib_ctx: dict[str, Any] | None = None,
+) -> tuple[str, dict[str, bool]]:
     placeholders: dict[str, str] = {}
     block_placeholders: dict[str, str] = {}
     flags = {"has_map": False, "has_model": False}
@@ -627,7 +1181,7 @@ def render_markdown(md_text: str, root_prefix: str, config: dict[str, Any]) -> t
     )
 
     def _adm_repl(m: re.Match[str]) -> str:
-        inner_html = _parse_blocks(m.group(3), root_prefix, placeholders, block_placeholders)
+        inner_html = _parse_blocks(m.group(3), root_prefix, placeholders, block_placeholders, bib_ctx=bib_ctx)
         key = f"@@BLOCK:{len(block_placeholders)}@@"
         block_placeholders[key] = render_admonition(m.group(2), inner_html)
         return f"\n{key}\n"
@@ -639,7 +1193,7 @@ def render_markdown(md_text: str, root_prefix: str, config: dict[str, Any]) -> t
         flags=re.DOTALL | re.IGNORECASE,
     )
 
-    result = _parse_blocks(text, root_prefix, placeholders, block_placeholders)
+    result = _parse_blocks(text, root_prefix, placeholders, block_placeholders, bib_ctx=bib_ctx)
     for key, val in reversed(list(block_placeholders.items())):
         result = result.replace(f"<p>{key}</p>", val).replace(key, val)
     for key, val in reversed(list(placeholders.items())):
@@ -665,6 +1219,8 @@ def render_base_page(
     subtitle_html: str,
     content_html: str,
     extra_head: str = "",
+    toc_html: str = "",
+    bib_ctx: dict[str, Any] | None = None,
 ) -> str:
     eras_cfg = config["eras"]
     eras_enabled = bool(eras_cfg.get("enabled", True))
@@ -771,7 +1327,7 @@ def render_base_page(
     else:
         search_html = ""
 
-    footer_html = render_inline_markdown(str(config.get("footer_text", "")), root_prefix, config)
+    footer_html = render_inline_markdown(str(config.get("footer_text", "")), root_prefix, config, bib_ctx=bib_ctx)
 
     return (
         template.replace("{{root}}", root_prefix)
@@ -793,6 +1349,7 @@ def render_base_page(
         .replace("{{era_picker_html}}", era_picker_html)
         .replace("{{quick_info_html}}", quick_info_html)
         .replace("{{era_sidebar_html}}", era_sidebar_html)
+        .replace("{{toc_html}}", toc_html)
         .replace("{{footer_text}}", footer_html)
         .replace("{{content}}", content_html)
     )
@@ -808,14 +1365,6 @@ def infer_slide_title(body: str, fallback: str) -> str:
         return re.sub(r"[*_`]", "", m.group(1)).strip()
     return fallback
 
-
-def prepare_slide_markdown(body: str, root_prefix: str, config: dict[str, Any]) -> str:
-    cleaned = expand_config_tokens(body, config)
-    cleaned = re.sub(r"\r?\n---\s*$", "", cleaned.rstrip())
-    cleaned = re.sub(r"\((?:\./)?static/", f"({root_prefix}static/", cleaned)
-    cleaned = re.sub(r'src=["\'](?:\./)?static/', f'src="{root_prefix}static/', cleaned)
-    cleaned = cleaned.replace("</textarea>", "&lt;/textarea&gt;")
-    return cleaned.strip()
 
 def strip_slide_notes_for_search(
     slide_md: str,
@@ -861,7 +1410,37 @@ def strip_slide_notes_for_search(
             cleaned_chunks.append(ch)
 
     return " ".join(cleaned_chunks)
-    
+
+
+def prepare_slide_markdown(
+    body: str,
+    root_prefix: str,
+    config: dict[str, Any],
+    bib_ctx: dict[str, Any] | None = None,
+) -> str:
+    code_stash: dict[str, str] = {}
+
+    def _stash_fence(m: re.Match[str]) -> str:
+        key = f"@@SLIDECODE:{len(code_stash)}@@"
+        code_stash[key] = m.group(0)
+        return key
+
+    cleaned = re.sub(r"```([A-Za-z0-9_-]*)\r?\n(.*?)\r?\n```", _stash_fence, body, flags=re.DOTALL)
+    cleaned = re.sub(r"`([^`\n]+)`", _stash_fence, cleaned)
+
+    cleaned = expand_config_tokens(cleaned, config)
+    cleaned = apply_citations(cleaned, root_prefix, bib_ctx)
+
+    for key, orig in code_stash.items():
+        cleaned = cleaned.replace(key, orig)
+
+    cleaned = re.sub(r"\r?\n---\s*$", "", cleaned.rstrip())
+    cleaned = re.sub(r"\((?:\./)?static/", f"({root_prefix}static/", cleaned)
+    cleaned = re.sub(r'src=["\'](?:\./)?static/', f'src="{root_prefix}static/', cleaned)
+    cleaned = cleaned.replace("</textarea>", "&lt;/textarea&gt;")
+    return cleaned.strip()
+
+
 def build_slides(
     base_template: str,
     nav_pages: list[dict[str, Any]],
@@ -869,6 +1448,8 @@ def build_slides(
     slides_dir: Path,
     templates_dir: Path,
     output_dir: Path,
+    bib_entries: dict[str, dict[str, Any]],
+    cited_by: dict[str, list[dict[str, str]]],
 ) -> list[dict[str, str]]:
     slides_cfg = config["slides"]
     if not slides_cfg.get("enabled", True) or not slides_dir.exists():
@@ -900,7 +1481,14 @@ def build_slides(
         )
 
         reveal_config = {k: v for k, v in meta.items() if k not in meta_only_keys}
-        slide_md = prepare_slide_markdown(body, root_prefix, config)
+        deck_url = f"slides/{rel_md.with_suffix('.html').as_posix()}"
+        slide_bib_ctx = {
+            "entries": bib_entries,
+            "bib_url": "bibliography.html",
+            "cited_by": cited_by,
+            "source_page": {"title": slide_title, "url": deck_url},
+        }
+        slide_md = prepare_slide_markdown(body, root_prefix, config, bib_ctx=slide_bib_ctx)
 
         rendered = (
             slide_template.replace("{{root}}", root_prefix)
@@ -918,7 +1506,6 @@ def build_slides(
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(rendered, encoding="utf-8")
 
-        slide_text = re.sub(r"(?m)^---\s*$", " ", slide_md)
         visible_slide_md = strip_slide_notes_for_search(
             slide_md,
             separator,
@@ -927,11 +1514,12 @@ def build_slides(
         )
         slide_text = re.sub(r"!\[[^\]]*\]\([^)]+\)|[#*_`>|]", " ", visible_slide_md)
         slide_text = html_to_search_text(slide_text)
+
         decks.append({
             "title": slide_title,
             "date": str(meta.get("date") or "—"),
             "url": rel_md.with_suffix(".html").as_posix(),
-            "search_url": f"slides/{rel_md.with_suffix('.html').as_posix()}",
+            "search_url": deck_url,
             "text": slide_text,
         })
 
@@ -943,7 +1531,7 @@ def build_slides(
         )
         index_content = (
             "<p>Select any lecture deck below to launch the interactive <strong>reveal.js</strong> presentation. "
-            "Inside any deck, press <code>S</code> for Speaker View, <code>O</code> for Slide Overview, or <code>F</code> for Fullscreen.</p>"
+            "Inside any deck press <code>O</code> for Slide Overview, or <code>F</code> for Fullscreen.</p>"
             '<div class="table-wrap"><table><thead><tr>'
             "<th>Presentation</th><th>Date</th>"
             f"</tr></thead><tbody>{rows}</tbody></table></div>"
@@ -995,6 +1583,13 @@ def build(config_path: Path) -> None:
     out_p = Path(paths["output"])
     output_dir = out_p if out_p.is_absolute() else (base_dir / out_p)
 
+    bib_cfg = config.get("bibliography", {})
+    bib_enabled = bool(bib_cfg.get("enabled", True))
+    bib_path = resolve_project_path(str(bib_cfg.get("bib_file", "references.bib"))) if bib_enabled else None
+    bib_entries = load_bibliography(bib_path) if bib_enabled else {}
+    has_bibliography = bib_enabled and bool(bib_entries)
+    cited_by: dict[str, list[dict[str, str]]] = {}
+
     if output_dir.exists():
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -1005,7 +1600,7 @@ def build(config_path: Path) -> None:
 
     base_template = (templates_dir / "base.html").read_text(encoding="utf-8")
 
-    for required_token in ("{{quick_info_html}}", "{{era_picker_html}}", "{{search_html}}", "{{footer_text}}"):
+    for required_token in ("{{quick_info_html}}", "{{era_picker_html}}", "{{search_html}}", "{{toc_html}}", "{{footer_text}}"):
         if required_token not in base_template:
             print(
                 f"WARNING: {templates_dir / 'base.html'} is missing {required_token}; "
@@ -1040,15 +1635,35 @@ def build(config_path: Path) -> None:
             "nav_title": slides_cfg.get("nav_title", "Slides"),
             "nav_order": int(slides_cfg.get("nav_order", 5)),
         })
+    if has_bibliography:
+        nav_pages.append({
+            "url": "bibliography.html",
+            "nav_title": bib_cfg.get("nav_title", "Bibliography"),
+            "nav_order": int(bib_cfg.get("nav_order", 6)),
+        })
     nav_pages.sort(key=lambda p: (p["nav_order"], str(p["nav_title"])))
 
     search_records: list[dict[str, str]] = []
+    toc_cfg = config.get("toc", {})
 
     for page in pages:
         depth = len(page["rel_html"].parent.parts)
         root_prefix = "../" * depth if depth else "./"
 
-        content_html, flags = render_markdown(page["body"], root_prefix, config)
+        bib_ctx = {
+            "entries": bib_entries,
+            "bib_url": "bibliography.html",
+            "cited_by": cited_by,
+            "source_page": {"title": page["title"], "url": page["url"]},
+        }
+        content_html, flags = render_markdown(page["body"], root_prefix, config, bib_ctx=bib_ctx)
+        content_html, toc_items = finalize_headings(
+            content_html,
+            min_level=int(toc_cfg.get("min_level", 2)),
+            max_level=int(toc_cfg.get("max_level", 3)),
+        )
+        page_toc_enabled = str(page["meta"].get("toc", "true")).lower() == "true"
+        toc_html = render_toc_html(toc_items, config, enabled_on_page=page_toc_enabled)
 
         extra_head = ""
         if flags["has_map"]:
@@ -1082,6 +1697,8 @@ def build(config_path: Path) -> None:
             subtitle_html=subtitle_html,
             content_html=content_html,
             extra_head=extra_head,
+            toc_html=toc_html,
+            bib_ctx=bib_ctx,
         )
 
         out_path = output_dir / page["rel_html"]
@@ -1096,7 +1713,16 @@ def build(config_path: Path) -> None:
             "text": html_to_search_text(content_html),
         })
 
-    decks = build_slides(base_template, nav_pages, config, slides_dir, templates_dir, output_dir)
+    decks = build_slides(
+        base_template,
+        nav_pages,
+        config,
+        slides_dir,
+        templates_dir,
+        output_dir,
+        bib_entries,
+        cited_by,
+    )
 
     for d in decks:
         search_records.append({
@@ -1107,6 +1733,34 @@ def build(config_path: Path) -> None:
             "text": d["text"],
         })
 
+    if has_bibliography:
+        bib_html = render_bibliography_html(bib_entries, cited_by)
+        bib_title = str(bib_cfg.get("page_title", "Bibliography"))
+        bib_sub = str(bib_cfg.get("subtitle", ""))
+        bib_sub_html = f'<p class="page-subtitle">{html.escape(bib_sub)}</p>' if bib_sub else ""
+
+        rendered_bib = render_base_page(
+            base_template,
+            config,
+            nav_pages,
+            current_url="bibliography.html",
+            root_prefix="./",
+            page_title=bib_title,
+            page_description=bib_sub or f"Bibliography for {config['site_title']}.",
+            page_section=str(bib_cfg.get("section", "References")),
+            subtitle_html=bib_sub_html,
+            content_html=bib_html,
+        )
+        (output_dir / "bibliography.html").write_text(rendered_bib, encoding="utf-8")
+
+        search_records.append({
+            "title": bib_title,
+            "section": str(bib_cfg.get("section", "References")),
+            "url": "bibliography.html",
+            "kind": "Page",
+            "text": html_to_search_text(bib_html),
+        })
+
     if config.get("search", {}).get("enabled", True):
         (output_dir / "search-index.json").write_text(
             json.dumps(search_records, ensure_ascii=False),
@@ -1114,7 +1768,7 @@ def build(config_path: Path) -> None:
         )
 
     print(
-        f"Built {len(pages)} pages and {len(decks)} slide decks into {output_dir}\n"
+        f"Built {len(pages)} pages, {len(decks)} slide decks, and {len(bib_entries)} bibliography entries into {output_dir}\n"
         f"Config: {config_path} | course_code={config['course_code']!r} | site_title={config['site_title']!r}"
     )
 
