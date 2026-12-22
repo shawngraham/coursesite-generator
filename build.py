@@ -32,8 +32,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "instructor": {
         "name": "Instructor Name",
         "email": "instructor@example.edu",
-        "office_hours": "Library Coffee Shop, Tuesdays 10-12 most weeks",
-        "office_location": "but my actual office is PA 406; XLab PA 435-439",
+        "office_hours": "value",
+        "office_location": "value",
     },
     "quick_info_title": "Course Quick Info",
     "quick_info": [
@@ -871,7 +871,8 @@ def render_toc_html(
 
 
 def html_to_search_text(raw_html: str) -> str:
-    cleaned = re.sub(r"<(script|style|svg)\b[^>]*>.*?</\1>", " ", raw_html, flags=re.DOTALL | re.IGNORECASE)
+    cleaned = re.sub(r"<!--.*?-->", " ", raw_html, flags=re.DOTALL)
+    cleaned = re.sub(r"<(script|style|svg)\b[^>]*>.*?</\1>", " ", cleaned, flags=re.DOTALL | re.IGNORECASE)
     cleaned = re.sub(r"<[^>]+>", " ", cleaned)
     cleaned = html.unescape(cleaned)
     return re.sub(r"\s+", " ", cleaned).strip()
@@ -1431,12 +1432,22 @@ def prepare_slide_markdown(
     cleaned = expand_config_tokens(cleaned, config)
     cleaned = apply_citations(cleaned, root_prefix, bib_ctx)
 
+    cleaned = re.sub(r"\((?:\./)?static/", f"({root_prefix}static/", cleaned)
+    cleaned = re.sub(
+        r'([a-zA-Z0-9_-]+\s*=\s*["\'])(?:\./)?static/',
+        rf"\1{root_prefix}static/",
+        cleaned,
+    )
+    cleaned = re.sub(
+        r'url\(\s*(["\']?)(?:\./)?static/',
+        rf"url(\1{root_prefix}static/",
+        cleaned,
+    )
+
     for key, orig in code_stash.items():
         cleaned = cleaned.replace(key, orig)
 
     cleaned = re.sub(r"\r?\n---\s*$", "", cleaned.rstrip())
-    cleaned = re.sub(r"\((?:\./)?static/", f"({root_prefix}static/", cleaned)
-    cleaned = re.sub(r'src=["\'](?:\./)?static/', f'src="{root_prefix}static/', cleaned)
     cleaned = cleaned.replace("</textarea>", "&lt;/textarea&gt;")
     return cleaned.strip()
 
